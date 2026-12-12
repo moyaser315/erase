@@ -1,0 +1,16 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "model_js": "Xenova/multilingual-e5-small",
+  "model_js_revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+  "embedding_dim": 384,
+  "k_default": 12,
+  "k_min": 5,
+  "k_max": 40,
+  "tau": 0.2,
+  "delta": 0.08,
+  "top_terms": 10,
+  "era_min_posts": 5,
+  "_note": "tau/delta apply to language-centered similarities; starting values, tune on a real archive",
+  "center_min_group": 5
+}
