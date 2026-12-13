@@ -1,0 +1,18 @@
+{
+  "_note": "Rule-based no-topic check. laughter: regexes matched against one whole token after lowercasing and Arabic normalization (write them so Python re and JavaScript RegExp read them the same). share_words: words that, left alone after removing links and mentions, make a bare share such as 'via @YouTube'.",
+  "laughter": [
+    "ه{2,}",
+    "(?:ها){2,}ه?",
+    "(?:هع){2,}",
+    "خ{3,}",
+    "لو+ل",
+    "a?(?:ha){2,}h?",
+    "a?(?:he){2,}h?",
+    "h{3,}",
+    "lo+l+",
+    "lm+f?a+o+",
+    "ro+fl",
+    "x+d+"
+  ],
+  "share_words": ["via", "عبر"]
+}
