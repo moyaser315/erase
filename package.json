@@ -1,0 +1,14 @@
+{
+  "name": "erase",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "test:parity": "pnpm -r --if-present test:parity",
+    "typecheck": "pnpm -r --if-present typecheck"
+  }
+}

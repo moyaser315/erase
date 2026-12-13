@@ -1,0 +1,89 @@
+# ─── Real user data: never commit ─────────────────────────────
+# Only the synthetic archive in fixtures/ belongs in git.
+*.zip
+archive/
+archives/
+real/
+my-archive/
+twitter-*/
+data/
+!fixtures/synthetic/*/data/
+.erase/
+browser-profile/
+queue-*.jsonl
+requests-*.jsonl
+selection*.json
+!fixtures/golden/selection-example.json
+*.erase.json
+backups/
+delete-log*.jsonl
+delete-queue*.db
+*.sqlite
+*.sqlite3
+
+# ─── Secrets ──────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.mobileprovision
+tokens.json
+credentials.json
+.claude/settings.local.json
+
+# ─── Models and caches ────────────────────────────────────────
+models/
+*.onnx
+*.safetensors
+*.bin
+*.gguf
+.cache/
+huggingface/
+
+# ─── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+**/.streamlit/secrets.toml
+
+# ─── Node / TypeScript ────────────────────────────────────────
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+.vite/
+.turbo/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── Rust / Tauri ─────────────────────────────────────────────
+target/
+**/src-tauri/gen/schemas/
+**/src-tauri/WixTools/
+
+# ─── Editors and OS ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~

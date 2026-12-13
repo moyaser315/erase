@@ -1,0 +1,30 @@
+{
+  "name": "@erase/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Archive parsing, topic discovery, scoring, insights and exports for erase",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./embed/transformers": "./src/embed/transformers.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:parity": "vitest run --config vitest.parity.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "bench": "node bench/cluster.ts",
+    "model-check": "node bench/model-check.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

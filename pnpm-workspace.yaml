@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Install scripts we don't need: onnxruntime-node ships its CPU binaries in the
+# package (the script only fetches optional GPU builds), protobufjs's only prints a notice.
+allowBuilds:
+  onnxruntime-node: false
+  protobufjs: false

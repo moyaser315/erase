@@ -1,0 +1,8 @@
+[server]
+# Matches upload.max_upload_mb; `erase-proto` passes the setting itself
+maxUploadSize = 2048
+# Matches server.address and server.gather_usage_stats; `erase-proto` passes them too
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
