@@ -18,6 +18,7 @@ from erase_proto.schemas.analysis import Analysis, CategoryView
 from erase_proto.schemas.categories import CategorySummary, DiscoveryGroup, LlmEstimate, LlmPrices, PostLabel
 from erase_proto.schemas.llm import LlmConnection
 from erase_proto.schemas.review import ReviewState
+from erase_proto.schemas.validation import is_label_name
 from erase_proto.services.analysis_service import AnalysisService
 from erase_proto.services.classification_service import ClassificationService
 from erase_proto.services.clustering_service import ClusteringService
@@ -386,8 +387,10 @@ def _review(a: Analysis) -> None:
 def _category_controls(g: int, view: CategoryView, r: ReviewState) -> None:
     cc = st.columns(4)
     name = cc[0].text_input("Rename", value=r.renames.get(g, ""), key=f"rn_{r.k}_{g}")
-    if name.strip():
+    if name.strip() and is_label_name(name):
         r.renames[g] = name.strip()
+    elif name.strip():
+        cc[0].warning("Use up to 60 characters on one line, without [ ] ( ) ! < > ` * _ # |")
     elif g in r.renames:
         del r.renames[g]
     _mark_radio(g, f"mk_{r.k}_{g}", r, cc[1])

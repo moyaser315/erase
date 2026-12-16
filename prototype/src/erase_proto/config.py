@@ -50,6 +50,7 @@ class SharedDefaultsSource(PydanticBaseSettingsSource):
                 "k_min": shared.k_min,
                 "k_max": shared.k_max,
                 "center_min_group": shared.center_min_group,
+                "sample_cap": shared.cluster_sample_cap,
                 "top_terms": shared.top_terms,
             },
             "scoring": {"tau": shared.tau, "delta": shared.delta},

@@ -21,6 +21,9 @@ class SharedDefaults(BaseModel):
     top_terms: Annotated[int, Field(description="c-TF-IDF terms per category")]
     era_min_posts: Annotated[int, Field(description="Minimum posts in a quarter for eras")]
     center_min_group: Annotated[int, Field(description="Smallest language group with its own mean")]
+    cluster_sample_cap: Annotated[
+        int, Field(description="Most posts Ward clustering runs on; the rest join by centroid")
+    ]
 
 
 class WordLists(BaseModel):

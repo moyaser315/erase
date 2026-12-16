@@ -1,6 +1,8 @@
+import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from erase_proto.clients.embedding_client import OfflineEmbeddingClient
 from erase_proto.config import Settings
@@ -10,6 +12,9 @@ from erase_proto.schemas.archive import Archive
 from erase_proto.schemas.settings import PathSettings
 from erase_proto.schemas.text import Lexicon
 from erase_proto.services.analysis_service import AnalysisService
+from erase_proto.services.archive_service import ArchiveService
+from erase_proto.services.centering_service import CenteringService
+from erase_proto.services.clustering_service import ClusteringService
 from erase_proto.services.embedding_service import PASSAGE_PREFIX, EmbeddingService
 from erase_proto.services.insights_service import InsightsService
 from erase_proto.services.workspace_service import WorkspaceService
@@ -88,3 +93,47 @@ def test_apply_merges_follows_chains_and_stops_on_cycles() -> None:
     rows = np.array([0, 1, 2, 3], dtype=np.int64)
     assert AnalysisService.apply_merges(rows, {3: 2, 2: 1}).tolist() == [0, 1, 1, 1]
     assert AnalysisService.apply_merges(rows, {0: 1, 1: 0}).tolist() == [0, 1, 2, 3]
+
+
+def test_analysis_above_a_lowered_cap_assigns_every_post(
+    archive: Archive, tmp_path: Path, settings: Settings, lexicon: Lexicon
+) -> None:
+    client = OfflineEmbeddingClient(settings.embedding.dim)
+    clustering = settings.clustering.model_copy(update={"sample_cap": 4})
+    capped = AnalysisService.analyze(archive, client, tmp_path, clustering)
+    full = AnalysisService.analyze(archive, client, tmp_path, settings.clustering)
+    assert full.sample_rows is None and capped.sample_rows is not None and capped.sample_rows.tolist() == [0, 1, 3, 5]
+    assert capped.tree.shape == (3, 4) and capped.n == 7  # Arabic, Arabizi and English posts, 7 embedded
+    again = AnalysisService.analyze(archive, client, tmp_path, clustering)
+    top, tau, delta = settings.clustering.top_terms, settings.scoring.tau, settings.scoring.delta
+    view = AnalysisService.category_view(capped, 3, lexicon, top, tau, delta)
+    assert len(view.cut_rows) == 7 and view.cut_rows.min() >= 0
+    assert view.cut_rows.tolist() == AnalysisService.category_view(again, 3, lexicon, top, tau, delta).cut_rows.tolist()
+    assert sum(view.sizes().values()) == 7
+    raw_view = AnalysisService.category_view(capped, 3, lexicon, top, tau, delta, centered=False)
+    assert capped.raw_tree is not None and capped.raw_tree.shape == (3, 4) and len(raw_view.cut_rows) == 7
+
+
+def test_cap_golden_matches_a_fresh_assignment(settings: Settings, lexicon: Lexicon) -> None:
+    root = settings.paths.resources_dir.parent
+    folder = root / "fixtures" / "golden" / "cluster-cap"
+    full = root / "fixtures" / "synthetic" / "full"
+    if not (folder / "meta.json").exists() or not full.exists():
+        pytest.skip("needs the cluster-cap golden files and fixtures/synthetic/full (make_golden.py --cluster-cap)")
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+    ids = json.loads((folder / "embedding_ids.json").read_text(encoding="utf-8"))
+    raw = np.fromfile(folder / "embeddings.f32", dtype="<f4").reshape(len(ids), -1)
+    archive = ArchiveService.load(full, lexicon, settings.upload)
+    langs = [p.lang_class.value for p in AnalysisService.embedded_posts(archive)]
+    assert [p.id for p in AnalysisService.embedded_posts(archive)] == ids and len(ids) > meta["cap"]
+    centering = CenteringService.language_means(raw, langs, settings.clustering.center_min_group)
+    centered = CenteringService.center_vectors(raw, langs, centering)
+    assert {"arabic", "arabizi", "latin"} <= set(langs)
+    sample = ClusteringService.sample_rows(len(ids), meta["cap"])
+    assert sample is not None
+    tree = ClusteringService.build_linkage(centered[sample])
+    for k in meta["ks"]:
+        golden = json.loads((folder / f"categories-k{k}.json").read_text(encoding="utf-8"))
+        rows = ClusteringService.cut_all(tree, centered, sample, k)
+        assert rows.tolist() == [golden[pid] for pid in ids]
+        assert min(rows.tolist()) == 0

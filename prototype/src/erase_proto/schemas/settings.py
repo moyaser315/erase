@@ -50,6 +50,9 @@ class ClusteringSettings(SettingsGroup):
     center_min_group: Annotated[
         int, Field(ge=1, description="Smallest language group that gets its own mean; smaller ones use the global mean")
     ]
+    sample_cap: Annotated[
+        int, Field(ge=2, description="Most posts Ward clustering runs on; the rest join by nearest centroid")
+    ]
     top_terms: Annotated[int, Field(ge=1, description="c-TF-IDF terms kept per category")]
     hdbscan_min_cluster_size: Annotated[int, Field(ge=2, description="Default HDBSCAN min cluster size")] = 5
 
