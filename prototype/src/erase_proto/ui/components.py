@@ -2,13 +2,20 @@
 
 import html
 import re
+from collections.abc import Sequence
 
 import streamlit as st
 
+from erase_proto.enums.browse import LensSource
 from erase_proto.enums.post import LangClass
 from erase_proto.schemas.analysis import CategoryView
 from erase_proto.schemas.archive import Post
+from erase_proto.schemas.browse import CategoryLens
+from erase_proto.services.analysis_service import AnalysisService
+from erase_proto.services.browse_service import BrowseService
 from erase_proto.ui import session
+from erase_proto.ui.cards import CardInfo, Owner, tweet_card, tweet_grid
+from erase_proto.ui.theme import category_colors
 
 # Every ASCII punctuation mark: CommonMark lets each be backslash-escaped, which leaves no link, image, HTML,
 # emphasis, LaTeX ($) or Streamlit directive (:) to interpret.
@@ -46,3 +53,46 @@ def post_card(p: Post, note: str = "") -> None:
         f'<div dir="{direction}" style="white-space:pre-wrap;font-size:1rem">{html.escape(p.text)}</div>'
         f'<div dir="ltr" style="opacity:.6;font-size:.8rem;margin-top:4px">{html.escape(meta)}</div></div>'
     )
+
+
+def lens() -> CategoryLens | None:
+    """The categories Browse, Eras and Insights show: the AI categories once posts are labeled, else the clusters."""
+    a, view = session.analysis(), session.current_view()
+    if a is None or view is None:
+        return None
+    r = session.review()
+    if r.taxonomy is not None and r.labels:
+        return BrowseService.ai_lens(a.archive.posts, r)
+    names = {g: category_name(g, view) for g in [*view.group_ids, -1]}
+    return BrowseService.cluster_lens(AnalysisService.primary_by_id(a, view), names)
+
+
+def lens_colors(lens: CategoryLens) -> dict[int, str]:
+    return category_colors(list(lens.names), lens.builtin)
+
+
+def owner() -> Owner:
+    arch = session.archive()
+    if arch is None or arch.account is None:
+        return Owner(username="")
+    return Owner(username=arch.account.username, display_name=arch.account.display_name)
+
+
+def tweet_cards(posts: Sequence[Post], lens: CategoryLens, show_category: bool = True) -> None:
+    """Posts as cards that look like posts on X; each opens the post on X in a new tab."""
+    if not posts:
+        return
+    colors = lens_colors(lens)
+    labels = session.review().labels if lens.source == LensSource.AI else {}
+    who = owner()
+    cards = []
+    for p in posts:
+        cid = lens.primary.get(p.id)
+        label = labels.get(p.id)
+        info = CardInfo(
+            category=lens.names.get(cid) if show_category and cid is not None else None,
+            color=colors.get(cid) if cid is not None else None,
+            relevance=label.relevance if label is not None else None,
+        )
+        cards.append(tweet_card(p, who, info))
+    st.html(tweet_grid(cards))
