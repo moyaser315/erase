@@ -1,0 +1,11 @@
+{
+  "cap": 500,
+  "embedded": 1828,
+  "sample": 500,
+  "ks": [
+    5,
+    12,
+    20
+  ],
+  "model": "intfloat/multilingual-e5-small"
+}

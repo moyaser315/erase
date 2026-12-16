@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "archive_path": "/old/archive",
+  "account_id": "4242",
+  "username": "",
+  "fingerprint": "",
+  "post_count": 0,
+  "embedder": "e5",
+  "k": 12,
+  "centered": true,
+  "tau": null,
+  "delta": null,
+  "merges": {
+    "3": 1
+  },
+  "renames": {
+    "1": "كورة · 3arabi"
+  },
+  "rejected": [
+    4
+  ],
+  "category_marks": {
+    "-1": "delete",
+    "2": "keep"
+  },
+  "post_marks": {
+    "949588777757008272": "keep"
+  },
+  "brand": "tech, برمجة, 3ayez",
+  "llm_preset": "Ollama (local)",
+  "llm_base_url": "http://127.0.0.1:11434",
+  "llm_model": "qwen3:8b",
+  "llm_focus": "tech",
+  "taxonomy": null,
+  "labels": {},
+  "llm_category_marks": {
+    "Tech": "delete"
+  },
+  "relevance_marks": {
+    "off_topic": "delete"
+  },
+  "created_at": "",
+  "updated_at": ""
+}

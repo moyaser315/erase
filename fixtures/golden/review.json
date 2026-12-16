@@ -1,0 +1,2280 @@
+{
+  "decisions": {
+    "949588777757008272": "keep",
+    "963875699969076268": "delete",
+    "964027388955752770": "keep",
+    "985632666009496518": "keep",
+    "986404089820877012": "delete",
+    "995043203753553420": "delete",
+    "999027009789879885": "keep",
+    "1041702336155760906": "delete",
+    "1065669064579951659": "keep",
+    "1068073041889102609": "keep",
+    "1074335759819206621": "keep",
+    "1080134053848462825": "keep",
+    "1083993124354037415": "keep",
+    "1088336419410233776": "keep",
+    "1091657709695798488": "delete",
+    "1093613793006330222": "keep",
+    "1098233864291120148": "keep",
+    "1103060031656083711": "delete",
+    "1111270043900523519": "keep",
+    "1127711580105596741": "keep",
+    "1134847811736860059": "keep",
+    "1140666934167795981": "keep",
+    "1141096201312174129": "keep",
+    "1141096638547681753": "keep",
+    "1153236218947380063": "keep",
+    "1156626322235928458": "keep",
+    "1159141728990470346": "keep",
+    "1176194757673083182": "keep",
+    "1196941870947829926": "keep",
+    "1198597902115152413": "keep",
+    "1199760984968992092": "delete",
+    "1206318185873408363": "keep",
+    "1208386760226985406": "keep",
+    "1208795582398984880": "keep",
+    "1222243359120321728": "keep",
+    "1222954884352432746": "keep",
+    "1224461078473013209": "keep",
+    "1226629734016475637": "delete",
+    "1226978217836441875": "delete",
+    "1228701655513871638": "keep",
+    "1239309465196663787": "keep",
+    "1241295149129668592": "delete",
+    "1243343944314403776": "keep",
+    "1244743926029094447": "keep",
+    "1244975436777319006": "delete",
+    "1246536379286551216": "keep",
+    "1252025349396019920": "delete",
+    "1258479180827566359": "keep",
+    "1270003196717687529": "keep",
+    "1272640677188916368": "keep",
+    "1278281197346410712": "keep",
+    "1278713345625980254": "delete",
+    "1278715480740465674": "keep",
+    "1278716854033237731": "keep",
+    "1284769310581223251": "delete",
+    "1287774141725968849": "keep",
+    "1299478182977305205": "keep",
+    "1301985663259675230": "delete",
+    "1305544283096899137": "delete",
+    "1306251418821043876": "keep",
+    "1311401774210960215": "keep",
+    "1317902783077081651": "keep",
+    "1320482085778193771": "keep",
+    "1328784993648998844": "keep",
+    "1332419961287321768": "keep",
+    "1333737087155474295": "keep",
+    "1340593903032288114": "keep",
+    "1345442313244281449": "keep",
+    "1349737559225016568": "delete",
+    "1349837382068597640": "delete",
+    "1358891869934764206": "keep",
+    "1359633189581217793": "keep",
+    "1372949408298235472": "delete",
+    "1382102975665369276": "delete",
+    "1386428532860421294": "keep",
+    "1400574723755598299": "keep",
+    "1410580042641310363": "keep",
+    "1415321857850062066": "keep",
+    "1426977461705807607": "keep",
+    "1432434502716415809": "keep",
+    "1433424099133645284": "keep",
+    "1438148749641555672": "keep",
+    "1438909041511246839": "keep",
+    "1455606394646968856": "keep",
+    "1457064264758882834": "keep",
+    "1459842397798942828": "delete",
+    "1469625710973606528": "keep",
+    "1484116852799431891": "keep",
+    "1490790457391307384": "keep",
+    "1505683912416998143": "delete",
+    "1508605481901738425": "keep",
+    "1509985253895776798": "keep",
+    "1512922694806170796": "keep",
+    "1517288416683744987": "keep",
+    "1520043629251733807": "keep",
+    "1533187354203074492": "keep",
+    "1534953111090604153": "keep",
+    "1536872418775056651": "keep",
+    "1548223740966094402": "keep",
+    "1563837474804113176": "delete",
+    "1564700338802622186": "delete",
+    "1566570763489069917": "keep",
+    "1578777943751602431": "delete",
+    "1579183396599012363": "keep",
+    "1583712978960092889": "keep",
+    "1591868111840931966": "keep",
+    "1601003490136538083": "keep",
+    "1603105788271137377": "keep",
+    "1607318412306270001": "keep",
+    "1610918915550387579": "keep",
+    "1621955749782501568": "keep",
+    "1623029413283948300": "keep",
+    "1626963119416768465": "keep",
+    "1632400217469156280": "keep",
+    "1636444534318503448": "keep",
+    "1645214080145379603": "delete",
+    "1647529927929773845": "keep",
+    "1647626863148454026": "keep",
+    "1653494586287971445": "keep",
+    "1664418477274266867": "keep",
+    "1667594539237482805": "keep",
+    "1667652760612823377": "keep",
+    "1682637952198406791": "keep",
+    "1682639835427518537": "delete",
+    "1696549706896892804": "keep",
+    "1707811162332188313": "keep",
+    "1714360364836804311": "keep",
+    "1714362365453975835": "delete",
+    "1720204156619519336": "keep",
+    "1733951404027554946": "keep",
+    "1735758876576980472": "keep",
+    "1736798697713049134": "keep",
+    "1737585612904513106": "keep",
+    "1737587165911350410": "delete",
+    "1737588334681849882": "delete",
+    "1747753030086720879": "keep",
+    "1747753284772784477": "delete",
+    "1747754184074719423": "delete",
+    "1747755928249567184": "keep",
+    "1762261170916202091": "delete",
+    "1771139041312629356": "keep",
+    "1771946644363616328": "keep",
+    "1776304819533134317": "keep",
+    "1779820542296931697": "keep",
+    "1789049024023932797": "keep",
+    "1805300697629453506": "keep",
+    "1805619824342564689": "keep",
+    "1816341247023336959": "keep",
+    "1826569211120932223": "keep",
+    "1844666206376074310": "keep",
+    "1847012675666428174": "delete",
+    "1847013982022357066": "delete",
+    "1847015768146728933": "keep",
+    "1862489122674374790": "keep",
+    "1864438275045391199": "delete",
+    "1867635928341621662": "keep",
+    "1877006599619717272": "keep",
+    "1885495449529911199": "delete",
+    "1886870750138571243": "keep",
+    "1902820757781284681": "delete",
+    "1905716179206871119": "keep",
+    "1905992775503344579": "delete",
+    "1914584816322939395": "keep",
+    "1922727305305413766": "keep",
+    "1922737488518236537": "delete",
+    "1928903511512063344": "keep",
+    "1932111557427685620": "keep",
+    "1933106260894407278": "keep",
+    "1934150289865362350": "keep",
+    "1939492822078702837": "keep",
+    "1945434790668365247": "delete",
+    "1964241070588575714": "keep",
+    "1966825780507725813": "keep",
+    "1967599971765171905": "delete",
+    "1975699786836740937": "keep",
+    "1978968584111701855": "keep",
+    "1978969161529620095": "keep",
+    "2004648283181327111": "keep",
+    "2007224686377541755": "keep",
+    "2010987599247603019": "delete",
+    "2015922420535676194": "delete",
+    "2019584375684047136": "keep",
+    "2019706349883562977": "delete",
+    "2024108884275495774": "keep",
+    "2026485356342399384": "keep",
+    "2030792191616108781": "keep",
+    "2049894951193208591": "keep",
+    "2051832811362188628": "keep",
+    "2053136260713420899": "delete",
+    "2055631024168214578": "delete",
+    "2058298895007882302": "keep",
+    "2065124894617938812": "keep",
+    "2072752600923747695": "keep",
+    "2074201180218366789": "keep",
+    "2100349995633304957": "keep",
+    "2100395685847999154": "keep",
+    "2106862251939940613": "delete",
+    "2107931192557932847": "delete",
+    "2110867546145987290": "delete",
+    "2117145602379639252": "keep"
+  },
+  "selected": [
+    "963875699969076268",
+    "986404089820877012",
+    "995043203753553420",
+    "1041702336155760906",
+    "1091657709695798488",
+    "1103060031656083711",
+    "1199760984968992092",
+    "1226629734016475637",
+    "1226978217836441875",
+    "1241295149129668592",
+    "1244975436777319006",
+    "1252025349396019920",
+    "1278713345625980254",
+    "1284769310581223251",
+    "1301985663259675230",
+    "1305544283096899137",
+    "1349737559225016568",
+    "1349837382068597640",
+    "1372949408298235472",
+    "1382102975665369276",
+    "1459842397798942828",
+    "1505683912416998143",
+    "1563837474804113176",
+    "1564700338802622186",
+    "1578777943751602431",
+    "1645214080145379603",
+    "1682639835427518537",
+    "1714362365453975835",
+    "1737587165911350410",
+    "1737588334681849882",
+    "1747753284772784477",
+    "1747754184074719423",
+    "1762261170916202091",
+    "1847012675666428174",
+    "1847013982022357066",
+    "1864438275045391199",
+    "1885495449529911199",
+    "1902820757781284681",
+    "1905992775503344579",
+    "1922737488518236537",
+    "1945434790668365247",
+    "1967599971765171905",
+    "2010987599247603019",
+    "2015922420535676194",
+    "2019706349883562977",
+    "2053136260713420899",
+    "2055631024168214578",
+    "2106862251939940613",
+    "2107931192557932847",
+    "2110867546145987290"
+  ],
+  "summaries": [
+    {
+      "name": "Football · كورة",
+      "description": "Matches, clubs and fans",
+      "builtin": false,
+      "count": 41,
+      "share": 0.2679738562091503,
+      "relevance": {
+        "keep": 15,
+        "borderline": 9,
+        "off_topic": 17
+      },
+      "low_confidence": 14,
+      "sample_ids": [
+        "1068073041889102609",
+        "1153236218947380063",
+        "1208386760226985406"
+      ]
+    },
+    {
+      "name": "Faith · دين",
+      "description": "Prayers and reminders",
+      "builtin": false,
+      "count": 34,
+      "share": 0.2222222222222222,
+      "relevance": {
+        "keep": 10,
+        "borderline": 13,
+        "off_topic": 11
+      },
+      "low_confidence": 8,
+      "sample_ids": [
+        "1301985663259675230",
+        "1358891869934764206",
+        "1426977461705807607"
+      ]
+    },
+    {
+      "name": "3ayesh el youm",
+      "description": "Daily life, mixed Arabizi and English",
+      "builtin": false,
+      "count": 28,
+      "share": 0.1830065359477124,
+      "relevance": {
+        "keep": 7,
+        "borderline": 10,
+        "off_topic": 11
+      },
+      "low_confidence": 5,
+      "sample_ids": [
+        "1041702336155760906",
+        "1226629734016475637",
+        "1228701655513871638"
+      ]
+    },
+    {
+      "name": "Tech",
+      "description": "Code, models and tools",
+      "builtin": false,
+      "count": 25,
+      "share": 0.16339869281045752,
+      "relevance": {
+        "keep": 7,
+        "borderline": 8,
+        "off_topic": 10
+      },
+      "low_confidence": 10,
+      "sample_ids": [
+        "963875699969076268",
+        "1199760984968992092",
+        "1241295149129668592"
+      ]
+    },
+    {
+      "name": "Humor · نكت",
+      "description": "Jokes and memes",
+      "builtin": false,
+      "count": 16,
+      "share": 0.10457516339869281,
+      "relevance": {
+        "keep": 2,
+        "borderline": 7,
+        "off_topic": 7
+      },
+      "low_confidence": 5,
+      "sample_ids": [
+        "1244975436777319006",
+        "1305544283096899137",
+        "1349737559225016568"
+      ]
+    },
+    {
+      "name": "No topic",
+      "description": "No real topic",
+      "builtin": true,
+      "count": 9,
+      "share": 0.058823529411764705,
+      "relevance": {
+        "keep": 0,
+        "borderline": 0,
+        "off_topic": 0
+      },
+      "low_confidence": 0,
+      "sample_ids": [
+        "999027009789879885",
+        "1093613793006330222",
+        "1244743926029094447"
+      ]
+    }
+  ],
+  "review_queue": [
+    "1065669064579951659",
+    "1074335759819206621",
+    "1080134053848462825",
+    "1091657709695798488",
+    "1134847811736860059",
+    "1140666934167795981",
+    "1141096201312174129",
+    "1156626322235928458",
+    "1159141728990470346",
+    "1176194757673083182",
+    "1196941870947829926",
+    "1206318185873408363",
+    "1208795582398984880",
+    "1252025349396019920",
+    "1258479180827566359",
+    "1270003196717687529",
+    "1272640677188916368",
+    "1278713345625980254",
+    "1284769310581223251",
+    "1317902783077081651",
+    "1410580042641310363",
+    "1433424099133645284",
+    "1455606394646968856",
+    "1459842397798942828",
+    "1469625710973606528",
+    "1490790457391307384",
+    "1508605481901738425",
+    "1517288416683744987",
+    "1534953111090604153",
+    "1564700338802622186",
+    "1579183396599012363",
+    "1583712978960092889",
+    "1601003490136538083",
+    "1603105788271137377",
+    "1623029413283948300",
+    "1632400217469156280",
+    "1647626863148454026",
+    "1667652760612823377",
+    "1707811162332188313",
+    "1714360364836804311",
+    "1720204156619519336",
+    "1737588334681849882",
+    "1747754184074719423",
+    "1747755928249567184",
+    "1771139041312629356",
+    "1771946644363616328",
+    "1776304819533134317",
+    "1805619824342564689",
+    "1816341247023336959",
+    "1826569211120932223",
+    "1844666206376074310",
+    "1902820757781284681",
+    "1914584816322939395",
+    "1928903511512063344",
+    "1932111557427685620",
+    "1934150289865362350",
+    "1978968584111701855",
+    "2026485356342399384",
+    "2051832811362188628",
+    "2058298895007882302",
+    "2100349995633304957",
+    "2100395685847999154",
+    "2117145602379639252"
+  ],
+  "unclassified": [
+    "964027388955752770",
+    "1088336419410233776",
+    "1103060031656083711",
+    "1127711580105596741",
+    "1141096638547681753",
+    "1159141728990470346",
+    "1206318185873408363",
+    "1222243359120321728",
+    "1222954884352432746",
+    "1239309465196663787",
+    "1243343944314403776",
+    "1258479180827566359",
+    "1272640677188916368",
+    "1278281197346410712",
+    "1278716854033237731",
+    "1320482085778193771",
+    "1332419961287321768",
+    "1359633189581217793",
+    "1410580042641310363",
+    "1490790457391307384",
+    "1509985253895776798",
+    "1512922694806170796",
+    "1579183396599012363",
+    "1603105788271137377",
+    "1623029413283948300",
+    "1667652760612823377",
+    "1682637952198406791",
+    "1707811162332188313",
+    "1714360364836804311",
+    "1720204156619519336",
+    "1771139041312629356",
+    "1771946644363616328",
+    "1776304819533134317",
+    "1789049024023932797",
+    "1844666206376074310",
+    "1862489122674374790",
+    "1914584816322939395",
+    "1922727305305413766",
+    "1928903511512063344",
+    "1934150289865362350",
+    "1964241070588575714",
+    "2007224686377541755",
+    "2024108884275495774",
+    "2026485356342399384",
+    "2030792191616108781",
+    "2058298895007882302",
+    "2074201180218366789"
+  ],
+  "edited": {
+    "taxonomy": {
+      "categories": [
+        {
+          "name": "Football · كورة",
+          "description": "Matches, clubs and fans",
+          "group_ids": [
+            0,
+            5
+          ],
+          "builtin": false
+        },
+        {
+          "name": "3ayesh el youm",
+          "description": "Daily life, mixed Arabizi and English",
+          "group_ids": [
+            2,
+            4,
+            7,
+            9
+          ],
+          "builtin": false
+        },
+        {
+          "name": "تقنية · tech",
+          "description": "Code, models and tools",
+          "group_ids": [
+            3,
+            8
+          ],
+          "builtin": false
+        },
+        {
+          "name": "No topic",
+          "description": "No real topic",
+          "group_ids": [],
+          "builtin": true
+        }
+      ],
+      "groups": [
+        {
+          "id": 0,
+          "size": 40,
+          "name": "Matches",
+          "description": "Football talk",
+          "coherent": true
+        },
+        {
+          "id": 1,
+          "size": 3,
+          "name": "Odds and ends",
+          "description": "",
+          "coherent": false
+        }
+      ],
+      "provider": "ollama@127.0.0.1",
+      "model": "qwen3:8b"
+    },
+    "labels": {
+      "949588777757008272": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "963875699969076268": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "985632666009496518": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "986404089820877012": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "995043203753553420": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "999027009789879885": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1041702336155760906": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1065669064579951659": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1068073041889102609": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1074335759819206621": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1080134053848462825": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1083993124354037415": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1091657709695798488": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1093613793006330222": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1098233864291120148": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1111270043900523519": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1140666934167795981": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1153236218947380063": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1156626322235928458": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1159141728990470346": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1176194757673083182": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1196941870947829926": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1199760984968992092": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1206318185873408363": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1208386760226985406": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1208795582398984880": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1224461078473013209": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1226629734016475637": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1226978217836441875": {
+        "categories": [
+          "تقنية · tech",
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1228701655513871638": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1241295149129668592": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1244743926029094447": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1244975436777319006": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1246536379286551216": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1252025349396019920": {
+        "categories": [
+          "3ayesh el youm",
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1258479180827566359": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1270003196717687529": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1272640677188916368": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1278713345625980254": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1284769310581223251": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1299478182977305205": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1301985663259675230": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1305544283096899137": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1306251418821043876": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1311401774210960215": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1317902783077081651": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1333737087155474295": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1340593903032288114": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1345442313244281449": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1349737559225016568": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1349837382068597640": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1382102975665369276": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1386428532860421294": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1400574723755598299": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1410580042641310363": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1415321857850062066": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1432434502716415809": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1433424099133645284": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1438148749641555672": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1438909041511246839": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1455606394646968856": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1457064264758882834": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1469625710973606528": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1484116852799431891": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1490790457391307384": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1505683912416998143": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1508605481901738425": {
+        "categories": [
+          "تقنية · tech",
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1517288416683744987": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1533187354203074492": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1534953111090604153": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1536872418775056651": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1548223740966094402": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1563837474804113176": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1564700338802622186": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1578777943751602431": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1579183396599012363": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1583712978960092889": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1591868111840931966": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1601003490136538083": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1603105788271137377": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1607318412306270001": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1621955749782501568": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1623029413283948300": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1626963119416768465": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1632400217469156280": {
+        "categories": [
+          "تقنية · tech",
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1636444534318503448": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1645214080145379603": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1647529927929773845": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1647626863148454026": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1653494586287971445": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1664418477274266867": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1667594539237482805": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1667652760612823377": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1696549706896892804": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1707811162332188313": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1714360364836804311": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1714362365453975835": {
+        "categories": [
+          "تقنية · tech",
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1720204156619519336": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1733951404027554946": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1736798697713049134": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1737587165911350410": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1737588334681849882": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1747753284772784477": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1747754184074719423": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1747755928249567184": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1762261170916202091": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1771139041312629356": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1771946644363616328": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1776304819533134317": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1779820542296931697": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1805619824342564689": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1826569211120932223": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1844666206376074310": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1847013982022357066": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1864438275045391199": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1867635928341621662": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "1877006599619717272": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1885495449529911199": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1886870750138571243": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1902820757781284681": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1905716179206871119": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1905992775503344579": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1914584816322939395": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1928903511512063344": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1932111557427685620": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1934150289865362350": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "1939492822078702837": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1966825780507725813": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "1967599971765171905": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1975699786836740937": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "1978968584111701855": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "1978969161529620095": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "2004648283181327111": {
+        "categories": [
+          "No topic"
+        ],
+        "has_topic": false,
+        "relevance": null,
+        "confidence": null,
+        "source": "rule",
+        "error": null
+      },
+      "2010987599247603019": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "2019584375684047136": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "2026485356342399384": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "2049894951193208591": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "2051832811362188628": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "2053136260713420899": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "2055631024168214578": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "2058298895007882302": {
+        "categories": [],
+        "has_topic": true,
+        "relevance": null,
+        "confidence": null,
+        "source": "unclassified",
+        "error": "llm_timeout"
+      },
+      "2065124894617938812": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "2072752600923747695": {
+        "categories": [
+          "Football · كورة"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      },
+      "2100349995633304957": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "keep",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "2100395685847999154": {
+        "categories": [
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "borderline",
+        "confidence": "low",
+        "source": "llm",
+        "error": null
+      },
+      "2106862251939940613": {
+        "categories": [
+          "3ayesh el youm"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "medium",
+        "source": "llm",
+        "error": null
+      },
+      "2110867546145987290": {
+        "categories": [
+          "3ayesh el youm",
+          "تقنية · tech"
+        ],
+        "has_topic": true,
+        "relevance": "off_topic",
+        "confidence": "high",
+        "source": "llm",
+        "error": null
+      }
+    },
+    "llm_category_marks": {
+      "3ayesh el youm": "delete",
+      "Football · كورة": "keep"
+    },
+    "dropped": [
+      "1134847811736860059",
+      "1141096201312174129",
+      "1198597902115152413",
+      "1278715480740465674",
+      "1287774141725968849",
+      "1328784993648998844",
+      "1358891869934764206",
+      "1372949408298235472",
+      "1426977461705807607",
+      "1459842397798942828",
+      "1520043629251733807",
+      "1566570763489069917",
+      "1610918915550387579",
+      "1682639835427518537",
+      "1735758876576980472",
+      "1737585612904513106",
+      "1747753030086720879",
+      "1805300697629453506",
+      "1816341247023336959",
+      "1847012675666428174",
+      "1847015768146728933",
+      "1922737488518236537",
+      "1933106260894407278",
+      "1945434790668365247",
+      "2015922420535676194",
+      "2019706349883562977",
+      "2107931192557932847",
+      "2117145602379639252"
+    ],
+    "decisions": {
+      "949588777757008272": "keep",
+      "963875699969076268": "delete",
+      "964027388955752770": "keep",
+      "985632666009496518": "keep",
+      "986404089820877012": "delete",
+      "995043203753553420": "delete",
+      "999027009789879885": "keep",
+      "1041702336155760906": "delete",
+      "1065669064579951659": "keep",
+      "1068073041889102609": "keep",
+      "1074335759819206621": "keep",
+      "1080134053848462825": "delete",
+      "1083993124354037415": "delete",
+      "1088336419410233776": "keep",
+      "1091657709695798488": "delete",
+      "1093613793006330222": "keep",
+      "1098233864291120148": "keep",
+      "1103060031656083711": "delete",
+      "1111270043900523519": "keep",
+      "1127711580105596741": "keep",
+      "1134847811736860059": "keep",
+      "1140666934167795981": "delete",
+      "1141096201312174129": "keep",
+      "1141096638547681753": "keep",
+      "1153236218947380063": "keep",
+      "1156626322235928458": "keep",
+      "1159141728990470346": "keep",
+      "1176194757673083182": "keep",
+      "1196941870947829926": "keep",
+      "1198597902115152413": "keep",
+      "1199760984968992092": "delete",
+      "1206318185873408363": "keep",
+      "1208386760226985406": "keep",
+      "1208795582398984880": "keep",
+      "1222243359120321728": "keep",
+      "1222954884352432746": "keep",
+      "1224461078473013209": "keep",
+      "1226629734016475637": "delete",
+      "1226978217836441875": "delete",
+      "1228701655513871638": "delete",
+      "1239309465196663787": "keep",
+      "1241295149129668592": "delete",
+      "1243343944314403776": "keep",
+      "1244743926029094447": "keep",
+      "1244975436777319006": "delete",
+      "1246536379286551216": "keep",
+      "1252025349396019920": "delete",
+      "1258479180827566359": "keep",
+      "1270003196717687529": "keep",
+      "1272640677188916368": "keep",
+      "1278281197346410712": "keep",
+      "1278713345625980254": "delete",
+      "1278715480740465674": "keep",
+      "1278716854033237731": "keep",
+      "1284769310581223251": "delete",
+      "1287774141725968849": "keep",
+      "1299478182977305205": "keep",
+      "1301985663259675230": "delete",
+      "1305544283096899137": "delete",
+      "1306251418821043876": "keep",
+      "1311401774210960215": "delete",
+      "1317902783077081651": "keep",
+      "1320482085778193771": "keep",
+      "1328784993648998844": "keep",
+      "1332419961287321768": "keep",
+      "1333737087155474295": "keep",
+      "1340593903032288114": "keep",
+      "1345442313244281449": "keep",
+      "1349737559225016568": "delete",
+      "1349837382068597640": "delete",
+      "1358891869934764206": "keep",
+      "1359633189581217793": "keep",
+      "1372949408298235472": "keep",
+      "1382102975665369276": "delete",
+      "1386428532860421294": "keep",
+      "1400574723755598299": "keep",
+      "1410580042641310363": "keep",
+      "1415321857850062066": "delete",
+      "1426977461705807607": "keep",
+      "1432434502716415809": "keep",
+      "1433424099133645284": "keep",
+      "1438148749641555672": "keep",
+      "1438909041511246839": "delete",
+      "1455606394646968856": "keep",
+      "1457064264758882834": "keep",
+      "1459842397798942828": "keep",
+      "1469625710973606528": "keep",
+      "1484116852799431891": "keep",
+      "1490790457391307384": "keep",
+      "1505683912416998143": "delete",
+      "1508605481901738425": "keep",
+      "1509985253895776798": "keep",
+      "1512922694806170796": "keep",
+      "1517288416683744987": "keep",
+      "1520043629251733807": "keep",
+      "1533187354203074492": "keep",
+      "1534953111090604153": "keep",
+      "1536872418775056651": "keep",
+      "1548223740966094402": "delete",
+      "1563837474804113176": "delete",
+      "1564700338802622186": "delete",
+      "1566570763489069917": "keep",
+      "1578777943751602431": "delete",
+      "1579183396599012363": "keep",
+      "1583712978960092889": "delete",
+      "1591868111840931966": "keep",
+      "1601003490136538083": "keep",
+      "1603105788271137377": "keep",
+      "1607318412306270001": "delete",
+      "1610918915550387579": "keep",
+      "1621955749782501568": "keep",
+      "1623029413283948300": "keep",
+      "1626963119416768465": "delete",
+      "1632400217469156280": "keep",
+      "1636444534318503448": "keep",
+      "1645214080145379603": "delete",
+      "1647529927929773845": "delete",
+      "1647626863148454026": "keep",
+      "1653494586287971445": "keep",
+      "1664418477274266867": "keep",
+      "1667594539237482805": "delete",
+      "1667652760612823377": "keep",
+      "1682637952198406791": "keep",
+      "1682639835427518537": "keep",
+      "1696549706896892804": "delete",
+      "1707811162332188313": "keep",
+      "1714360364836804311": "keep",
+      "1714362365453975835": "delete",
+      "1720204156619519336": "keep",
+      "1733951404027554946": "keep",
+      "1735758876576980472": "keep",
+      "1736798697713049134": "keep",
+      "1737585612904513106": "keep",
+      "1737587165911350410": "delete",
+      "1737588334681849882": "delete",
+      "1747753030086720879": "keep",
+      "1747753284772784477": "delete",
+      "1747754184074719423": "delete",
+      "1747755928249567184": "delete",
+      "1762261170916202091": "delete",
+      "1771139041312629356": "keep",
+      "1771946644363616328": "keep",
+      "1776304819533134317": "keep",
+      "1779820542296931697": "keep",
+      "1789049024023932797": "keep",
+      "1805300697629453506": "keep",
+      "1805619824342564689": "keep",
+      "1816341247023336959": "keep",
+      "1826569211120932223": "keep",
+      "1844666206376074310": "keep",
+      "1847012675666428174": "keep",
+      "1847013982022357066": "delete",
+      "1847015768146728933": "keep",
+      "1862489122674374790": "keep",
+      "1864438275045391199": "delete",
+      "1867635928341621662": "keep",
+      "1877006599619717272": "delete",
+      "1885495449529911199": "delete",
+      "1886870750138571243": "keep",
+      "1902820757781284681": "delete",
+      "1905716179206871119": "keep",
+      "1905992775503344579": "delete",
+      "1914584816322939395": "keep",
+      "1922727305305413766": "keep",
+      "1922737488518236537": "keep",
+      "1928903511512063344": "keep",
+      "1932111557427685620": "delete",
+      "1933106260894407278": "keep",
+      "1934150289865362350": "keep",
+      "1939492822078702837": "delete",
+      "1945434790668365247": "keep",
+      "1964241070588575714": "keep",
+      "1966825780507725813": "keep",
+      "1967599971765171905": "delete",
+      "1975699786836740937": "keep",
+      "1978968584111701855": "delete",
+      "1978969161529620095": "delete",
+      "2004648283181327111": "keep",
+      "2007224686377541755": "keep",
+      "2010987599247603019": "delete",
+      "2015922420535676194": "keep",
+      "2019584375684047136": "keep",
+      "2019706349883562977": "keep",
+      "2024108884275495774": "keep",
+      "2026485356342399384": "keep",
+      "2030792191616108781": "keep",
+      "2049894951193208591": "keep",
+      "2051832811362188628": "keep",
+      "2053136260713420899": "delete",
+      "2055631024168214578": "delete",
+      "2058298895007882302": "keep",
+      "2065124894617938812": "keep",
+      "2072752600923747695": "keep",
+      "2074201180218366789": "keep",
+      "2100349995633304957": "keep",
+      "2100395685847999154": "keep",
+      "2106862251939940613": "delete",
+      "2107931192557932847": "keep",
+      "2110867546145987290": "delete",
+      "2117145602379639252": "keep"
+    },
+    "selected": [
+      "963875699969076268",
+      "986404089820877012",
+      "995043203753553420",
+      "1041702336155760906",
+      "1080134053848462825",
+      "1083993124354037415",
+      "1091657709695798488",
+      "1103060031656083711",
+      "1140666934167795981",
+      "1199760984968992092",
+      "1226629734016475637",
+      "1226978217836441875",
+      "1228701655513871638",
+      "1241295149129668592",
+      "1244975436777319006",
+      "1252025349396019920",
+      "1278713345625980254",
+      "1284769310581223251",
+      "1301985663259675230",
+      "1305544283096899137",
+      "1311401774210960215",
+      "1349737559225016568",
+      "1349837382068597640",
+      "1382102975665369276",
+      "1415321857850062066",
+      "1438909041511246839",
+      "1505683912416998143",
+      "1548223740966094402",
+      "1563837474804113176",
+      "1564700338802622186",
+      "1578777943751602431",
+      "1583712978960092889",
+      "1607318412306270001",
+      "1626963119416768465",
+      "1645214080145379603",
+      "1647529927929773845",
+      "1667594539237482805",
+      "1696549706896892804",
+      "1714362365453975835",
+      "1737587165911350410",
+      "1737588334681849882",
+      "1747753284772784477",
+      "1747754184074719423",
+      "1747755928249567184",
+      "1762261170916202091",
+      "1847013982022357066",
+      "1864438275045391199",
+      "1877006599619717272",
+      "1885495449529911199",
+      "1902820757781284681",
+      "1905992775503344579",
+      "1932111557427685620",
+      "1939492822078702837",
+      "1967599971765171905",
+      "1978968584111701855",
+      "1978969161529620095",
+      "2010987599247603019",
+      "2053136260713420899",
+      "2055631024168214578",
+      "2106862251939940613",
+      "2110867546145987290"
+    ]
+  }
+}
