@@ -25,7 +25,9 @@ import templates as T  # noqa: E402
 
 UTC = timezone.utc
 SEED = 20261211
-SIZES = {"small": 200, "full": 2000}
+SIZES = {"small": 200, "full": 2000, "large": 60000}
+# `large` is for performance benchmarks only; it is written only when asked for (--sizes large).
+DEFAULT_SIZES = ["small", "full"]
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = REPO_ROOT / "fixtures" / "synthetic"
 
@@ -828,7 +830,8 @@ def write_archives(out_dir: Path, sizes: list[str], verbose: bool = True) -> Non
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output folder (default: fixtures/synthetic)")
-    parser.add_argument("--sizes", nargs="+", choices=list(SIZES), default=list(SIZES))
+    parser.add_argument("--sizes", nargs="+", choices=list(SIZES), default=DEFAULT_SIZES,
+                        help="archives to write; `large` (60,000 posts, benchmarks) is never written by default")
     args = parser.parse_args(argv)
     write_archives(args.out, args.sizes)
 
