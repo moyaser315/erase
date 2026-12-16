@@ -1,65 +1,13 @@
-import { zipSync } from "fflate";
 import { unescapeEntities } from "./text.ts";
-import type { Archive, Post, PostKind } from "./types.ts";
-import { isoSeconds, isXHandle, isXId, utf8Encode } from "./util.ts";
-
-/**
- * Filtered archive (spec §8): `window.YTD.tweets.part0 = ` followed by the selected original
- * `{ "tweet": {...} }` wrappers, untouched, in original file order, as 2-space-indented JSON with
- * non-ASCII characters unescaped (byte-identical to Python `json.dumps(obj, indent=2,
- * ensure_ascii=False)`). No trailing newline. Encode with `utf8Encode` to write it.
- */
-export function exportFilteredArchive(archive: Archive, ids: Iterable<string>): string {
-  const keep = new Set(ids);
-  const wrappers = archive.rawTweets.filter((t) => keep.has(t.id)).map((t) => t.wrapper);
-  return "window.YTD.tweets.part0 = " + JSON.stringify(wrappers, null, 2);
-}
-
-export interface SelectionItem {
-  id: string;
-  kind: PostKind;
-  repost_of_handle: string | null;
-}
-
-export interface SelectionFile {
-  version: 1;
-  account_id: string | null;
-  username: string | null;
-  generated_at: string;
-  items: SelectionItem[];
-}
-
-/** Selection file for the deleter (spec §8), items in original file order. */
-export function buildSelection(archive: Archive, ids: Iterable<string>, generatedAt: Date = new Date()): SelectionFile {
-  const keep = new Set(ids);
-  const byId = new Map(archive.posts.map((p) => [p.id, p]));
-  const items: SelectionItem[] = [];
-  for (const raw of archive.rawTweets) {
-    if (!keep.has(raw.id)) continue;
-    const post = byId.get(raw.id);
-    if (!post) continue;
-    items.push({ id: post.id, kind: post.kind, repost_of_handle: post.repost_of_handle });
-  }
-  return {
-    version: 1,
-    account_id: archive.account?.account_id ?? null,
-    username: archive.account?.username ?? null,
-    generated_at: isoSeconds(generatedAt),
-    items,
-  };
-}
-
-export function selectionToJson(selection: SelectionFile): string {
-  return JSON.stringify(selection, null, 2);
-}
+import type { Post } from "./types.ts";
 
 export interface CsvOptions {
   /** Primary category per post (same order as `posts`), -1 for none. */
   primary: ArrayLike<number>;
   /** Display label per category id. */
   labels?: readonly string[];
-  /** Account username for the post URL. */
-  username: string;
+  /** Link to a post (the source's `links.itemUrl`), or null; the `url` column is empty when it returns null. */
+  itemUrl?: (post: Post) => string | null;
   /** IDs marked for deletion. */
   deleteIds?: Iterable<string>;
   /**
@@ -76,11 +24,6 @@ function csvField(value: string, escapeFormulas: boolean): string {
   let v = value;
   if (escapeFormulas && CSV_FORMULA_RE.test(v)) v = "'" + v;
   return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-}
-
-/** `https://x.com/<username>/status/<id>`, or null unless both are valid (so nothing else ends up in a link). */
-export function postUrl(username: string | null | undefined, id: string): string | null {
-  return isXHandle(username) && isXId(id) ? `https://x.com/${username}/status/${id}` : null;
 }
 
 const MD_INLINE_RE = /([\\`*_[\]<>|~&])/g;
@@ -124,7 +67,7 @@ export function exportCsv(posts: readonly Post[], options: CsvOptions): string {
         String(c),
         csvField(label, escape),
         csvField(p.text, escape),
-        csvField(postUrl(options.username, p.id) ?? "", escape),
+        csvField(options.itemUrl?.(p) ?? "", escape),
         del.has(p.id) ? "true" : "false",
       ].join(","),
     );
@@ -135,14 +78,17 @@ export function exportCsv(posts: readonly Post[], options: CsvOptions): string {
 export interface MarkdownOptions {
   /** Posts to include (default all). Reposts are never included. */
   ids?: Iterable<string>;
-  username?: string;
+  /** Link to a post, or null for none. Only https links from the source ever end up in the file. */
+  itemUrl?: (post: Post) => string | null;
+  /** Text of that link. Default "View original". */
+  linkLabel?: string;
   title?: string;
 }
 
 /**
  * Markdown of kept posts, with self-reply threads joined under their first post (oldest first).
- * Text has X's HTML entities unescaped, then is escaped so it shows as written (`markdownText`).
- * The only links are https links to the posts on X.
+ * Text has HTML entities unescaped, then is escaped so it shows as written (`markdownText`).
+ * The only links are the post links `itemUrl` returns.
  */
 export function exportMarkdown(posts: readonly Post[], options: MarkdownOptions = {}): string {
   const include = options.ids ? new Set(options.ids) : null;
@@ -170,55 +116,9 @@ export function exportMarkdown(posts: readonly Post[], options: MarkdownOptions 
     }
     out.push(`## ${root.created_at.slice(0, 10)}`, "");
     for (const p of thread) out.push(markdownText(unescapeEntities(p.text).trim()), "");
-    const url = postUrl(options.username, root.id);
-    if (url) out.push(`[View on X](${url})`, "");
+    const url = options.itemUrl?.(root) ?? null;
+    if (url) out.push(`[${markdownText(options.linkLabel ?? "View original")}](${url})`, "");
     out.push("---", "");
   }
   return out.join("\n");
-}
-
-export interface BackupOptions {
-  /** Posts to include (default all). */
-  ids?: Iterable<string>;
-  generatedAt?: Date;
-}
-
-/**
- * Backup zip that `parseArchive` can read again: `data/tweets.js` with the original wrappers
- * (original order, same format as the filtered archive), `data/account.js` without email, and
- * `erase-backup.json` with metadata.
- */
-export function exportBackup(archive: Archive, options: BackupOptions = {}): Uint8Array {
-  const ids = options.ids ? new Set(options.ids) : new Set(archive.rawTweets.map((t) => t.id));
-  const files: Record<string, Uint8Array> = {
-    "data/tweets.js": utf8Encode(exportFilteredArchive(archive, ids)),
-    "erase-backup.json": utf8Encode(
-      JSON.stringify(
-        {
-          version: 1,
-          generated_at: isoSeconds(options.generatedAt ?? new Date()),
-          post_count: archive.rawTweets.filter((t) => ids.has(t.id)).length,
-          source_files: archive.tweetFiles,
-        },
-        null,
-        2,
-      ),
-    ),
-  };
-  if (archive.account) {
-    const a = archive.account;
-    const account = [
-      {
-        account: {
-          accountId: a.account_id,
-          username: a.username,
-          accountDisplayName: a.display_name,
-          createdAt: a.created_at,
-          createdVia: a.created_via,
-        },
-      },
-    ];
-    files["data/account.js"] = utf8Encode("window.YTD.account.part0 = " + JSON.stringify(account, null, 2));
-  }
-  return zipSync(files, { level: 6 });
 }
