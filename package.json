@@ -9,6 +9,14 @@
   "scripts": {
     "test": "pnpm -r --if-present test",
     "test:parity": "pnpm -r --if-present test:parity",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "dev:ui": "pnpm -F @erase/ui dev",
+    "dev:desktop": "pnpm -F @erase/desktop tauri dev",
+    "dev:web": "pnpm -F @erase/web dev",
+    "build:desktop": "node apps/desktop/scripts/build-desktop.mjs",
+    "build:web": "pnpm -F @erase/web build",
+    "test:ui": "pnpm -F @erase/ui test",
+    "test:e2e": "pnpm -F @erase/ui test:e2e",
+    "test:web": "pnpm -F @erase/web test"
   }
 }

@@ -1,5 +1,7 @@
 packages:
   - packages/*
+  - packages/sources/*
+  - "!packages/sources/_template"
   - apps/*
 
 # Install scripts we don't need: onnxruntime-node ships its CPU binaries in the
@@ -7,3 +9,5 @@ packages:
 allowBuilds:
   onnxruntime-node: false
   protobufjs: false
+  # esbuild's script only verifies its platform binary; vite and the sidecar build need it.
+  esbuild: true
