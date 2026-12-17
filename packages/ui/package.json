@@ -1,0 +1,63 @@
+{
+  "name": "@erase/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "React app for erase, shared by the desktop and (later) web apps",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "dev": "vite --config vite.dev.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepare-assets": "node scripts/prepare-assets.mjs"
+  },
+  "dependencies": {
+    "@erase/context": "workspace:*",
+    "@erase/core": "workspace:*",
+    "@erase/source-x": "workspace:*",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@tanstack/react-virtual": "^3.15.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.1.0",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
