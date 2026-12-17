@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { parseArchive } from "../../src/archive.ts";
 import { FakeEmbedder, type EmbedOptions } from "../../src/embed/index.ts";
 import { alignBrand, analyze, categorize, rescore, type ProgressEvent } from "../../src/pipeline.ts";
 import type { Post } from "../../src/types.ts";
 import { createWorkerHandler, parseWorkerRequest, type EmbedderConfig, type WorkerResponse } from "../../src/worker-handler.ts";
 import { basicArchiveFiles } from "../helpers.ts";
+import { parseArchive, testSources } from "../sources.ts";
+
+const analyzeX = (input: Parameters<typeof analyze>[0], options: Parameters<typeof analyze>[1]) =>
+  analyze(input, { sources: testSources, ...options });
 
 /** A small archive in the real file format with three clear topics. */
 function topicArchive(): Map<string, string> {
@@ -42,7 +45,7 @@ function topicArchive(): Map<string, string> {
 describe("analyze", () => {
   it("runs parse → embed → cluster → label → score with progress", async () => {
     const events: ProgressEvent[] = [];
-    const result = await analyze(topicArchive(), {
+    const result = await analyzeX(topicArchive(), {
       embedder: new FakeEmbedder({ batchSize: 4 }),
       // Raw vectors: with 3 Arabic and 6 Latin toy posts, centering isn't meaningful here.
       center: false,
@@ -76,7 +79,7 @@ describe("analyze", () => {
   });
 
   it("centers by language before clustering, keeps raw embeddings for brand alignment", async () => {
-    const result = await analyze(topicArchive(), { embedder: new FakeEmbedder(), k: 3 });
+    const result = await analyzeX(topicArchive(), { embedder: new FakeEmbedder(), k: 3 });
     expect(result.centering!.groupSizes).toEqual({ arabic: 3, latin: 6 });
     expect(result.centering!.fallbackGroups).toEqual(["arabic"]);
     expect(result.vectors).toBeInstanceOf(Float64Array);
@@ -86,7 +89,7 @@ describe("analyze", () => {
       expect(Math.sqrt(s)).toBeCloseTo(1, 12);
     }
     expect(result.vectors[0]).not.toBe(result.embeddings[0]);
-    const off = await analyze(topicArchive(), { embedder: new FakeEmbedder(), k: 3, center: false });
+    const off = await analyzeX(topicArchive(), { embedder: new FakeEmbedder(), k: 3, center: false });
     expect(off.centering).toBeNull();
     expect(Array.from(off.vectors)).toEqual(Array.from(off.embeddings));
   });
@@ -102,7 +105,7 @@ describe("analyze", () => {
   });
 
   it("re-cuts and rescores without re-embedding", async () => {
-    const result = await analyze(topicArchive(), { embedder: new FakeEmbedder(), k: 3 });
+    const result = await analyzeX(topicArchive(), { embedder: new FakeEmbedder(), k: 3 });
     expect(categorize(result, { k: 1 }).count).toBe(1);
     expect(categorize(result, { k: 9 }).count).toBe(9);
     const re = rescore(result, result.categorization.categories, { rejected: [0], tau: 0.3 });
@@ -113,7 +116,7 @@ describe("analyze", () => {
 
   it("scores brand alignment with a query embedding", async () => {
     const embedder = new FakeEmbedder();
-    const result = await analyze(topicArchive(), { embedder, k: 3 });
+    const result = await analyzeX(topicArchive(), { embedder, k: 3 });
     const brand = await alignBrand(result, embedder, "rust compiler crate");
     const best = brand.scores.indexOf(Math.max(...brand.scores));
     expect(result.archive.posts[result.embeddedIndex[best]!]!.text).toContain("rust");
@@ -123,7 +126,7 @@ describe("analyze", () => {
   it("can be cancelled", async () => {
     const controller = new AbortController();
     controller.abort();
-    await expect(analyze(topicArchive(), { embedder: new FakeEmbedder(), signal: controller.signal })).rejects.toThrow();
+    await expect(analyzeX(topicArchive(), { embedder: new FakeEmbedder(), signal: controller.signal })).rejects.toThrow();
   });
 });
 
@@ -131,7 +134,7 @@ describe("worker handler", () => {
   it("handles analyze, categorize, rescore, brand and errors", async () => {
     const out: WorkerResponse[] = [];
     const post = (r: WorkerResponse) => out.push(r);
-    const handle = createWorkerHandler({ createEmbedder: () => new FakeEmbedder() });
+    const handle = createWorkerHandler({ sources: testSources, createEmbedder: () => new FakeEmbedder() });
 
     await handle({ id: 1, type: "categorize", options: { k: 2 } }, post);
     expect(out.pop()).toEqual({ id: 1, type: "error", message: "no analysis yet: send 'analyze' first" });
@@ -169,14 +172,14 @@ class CountingEmbedder extends FakeEmbedder {
 describe("analyze limits", () => {
   it("refuses an archive too large to cluster before embedding anything", async () => {
     const embedder = new CountingEmbedder();
-    await expect(analyze(topicArchive(), { embedder, maxClusterBytes: 1000 })).rejects.toMatchObject({
+    await expect(analyzeX(topicArchive(), { embedder, maxClusterBytes: 1000 })).rejects.toMatchObject({
       code: "cluster_too_large",
     });
     expect(embedder.embedded).toBe(0);
   });
 
   it("passes archive limits to the parser", async () => {
-    await expect(analyze(topicArchive(), { embedder: new FakeEmbedder(), limits: { maxUnpackedBytes: 100 } })).rejects.toMatchObject({
+    await expect(analyzeX(topicArchive(), { embedder: new FakeEmbedder(), limits: { maxUnpackedBytes: 100 } })).rejects.toMatchObject({
       code: "archive_too_large",
     });
   });
@@ -185,7 +188,7 @@ describe("analyze limits", () => {
 describe("worker messages", () => {
   const run = async (msg: unknown, configs: EmbedderConfig[] = []) => {
     const out: WorkerResponse[] = [];
-    const handle = createWorkerHandler({
+    const handle = createWorkerHandler({ sources: testSources,
       createEmbedder: (config) => {
         configs.push(config);
         return new FakeEmbedder();

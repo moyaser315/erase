@@ -1,6 +1,12 @@
-import { parseArchive, type ArchiveInput, type ArchiveLimits } from "./archive.ts";
 import { centerVectors, languageMeans, type Centering } from "./center.ts";
-import { buildLinkage, checkLinkageSize, cutTree, type DistancePrecision } from "./cluster.ts";
+import {
+  buildLinkage,
+  checkLinkageSize,
+  clusterSample,
+  cutAll,
+  DEFAULT_CLUSTER_CAP,
+  type DistancePrecision,
+} from "./cluster.ts";
 import type { Embedder } from "./embed/index.ts";
 import { labelCategories } from "./label.ts";
 import { DEFAULTS } from "./resources.ts";
@@ -13,7 +19,10 @@ import {
   type BrandAlignment,
   type Centroids,
 } from "./score.ts";
-import type { Archive, Linkage, ScoreList } from "./types.ts";
+import { CoreError } from "./errors.ts";
+import type { SourceRegistry } from "./sources/registry.ts";
+import type { ArchiveInput, ArchiveLimits, SourceArchive, SourceId } from "./sources/types.ts";
+import type { Linkage, ScoreList } from "./types.ts";
 
 export type Stage = "parse" | "embed" | "cluster" | "label" | "score" | "done";
 
@@ -38,8 +47,14 @@ export interface AnalyzeOptions extends CategorizeOptions {
   precision?: DistancePrecision;
   /** Most bytes clustering may allocate; see `BuildLinkageOptions.maxBytes`. */
   maxClusterBytes?: number;
+  /** Most posts Ward runs on (default `cluster_sample_cap`); the rest join the nearest cluster. */
+  clusterCap?: number;
   /** Caps on reading the archive input; see `ArchiveLimits`. */
   limits?: ArchiveLimits;
+  /** The known sources; needed when the input is not already a parsed archive. */
+  sources?: SourceRegistry;
+  /** Which source reads the input; detected from the file names when absent. */
+  sourceId?: SourceId;
   /** Language centering (spec §3b). Default true; turn off only to compare with raw vectors. */
   center?: boolean;
   onProgress?: (event: ProgressEvent) => void;
@@ -48,7 +63,7 @@ export interface AnalyzeOptions extends CategorizeOptions {
 
 /** Everything that doesn't depend on k. */
 export interface EmbeddedArchive {
-  archive: Archive;
+  archive: SourceArchive;
   modelId: string;
   dim: number;
   /** Index into `archive.posts` of each embedded post (lang_class != "none"), in post order. */
@@ -63,8 +78,10 @@ export interface EmbeddedArchive {
    * (float64), or the raw embeddings when centering is off.
    */
   vectors: Float64Array;
-  /** Merge tree over `vectors`. */
+  /** Merge tree over `vectors` (only the `sample` rows when set). */
   linkage: Linkage;
+  /** Embedded rows the tree covers, ascending; absent or null when it covers every row. */
+  sample?: Int32Array | null;
 }
 
 export interface Categorization {
@@ -92,7 +109,7 @@ export interface Analysis extends EmbeddedArchive {
 }
 
 /** Posts that get embedded and clustered (lang_class != "none"), as indices into `posts`. */
-export function embeddableIndices(archive: Archive): number[] {
+export function embeddableIndices(archive: SourceArchive): number[] {
   const out: number[] = [];
   archive.posts.forEach((p, i) => {
     if (p.lang_class !== "none") out.push(i);
@@ -124,7 +141,8 @@ export function rescore(
 /** Cut the tree at k, label and score. Cheap compared to embedding; use it for the slider. */
 export function categorize(base: EmbeddedArchive, options: CategorizeOptions = {}): Categorization {
   const k = options.k ?? DEFAULTS.k_default;
-  const categories = base.embeddedIndex.length > 0 ? cutTree(base.linkage, k) : new Int32Array(0);
+  const categories =
+    base.embeddedIndex.length > 0 ? cutAll(base.linkage, k, base.vectors, base.dim, base.sample) : new Int32Array(0);
   let count = 0;
   for (const c of categories) count = Math.max(count, c + 1);
   const sizes = new Array<number>(count).fill(0);
@@ -142,16 +160,26 @@ export function categorize(base: EmbeddedArchive, options: CategorizeOptions = {
   };
 }
 
-/** Embed the posts that have text and build the merge tree. */
+function gatherRows(vectors: Float64Array, dim: number, rows: Int32Array): Float64Array {
+  const out = new Float64Array(rows.length * dim);
+  rows.forEach((row, i) => out.set(vectors.subarray(row * dim, (row + 1) * dim), i * dim));
+  return out;
+}
+
+/** Embed the posts that have text and build the merge tree (on a sample above the cluster cap). */
 export async function embedArchive(
-  archive: Archive,
-  options: Pick<AnalyzeOptions, "embedder" | "precision" | "maxClusterBytes" | "center" | "onProgress" | "signal">,
+  archive: SourceArchive,
+  options: Pick<
+    AnalyzeOptions,
+    "embedder" | "precision" | "maxClusterBytes" | "clusterCap" | "center" | "onProgress" | "signal"
+  >,
 ): Promise<EmbeddedArchive> {
   const { embedder, onProgress, signal } = options;
   const embeddedIndex = embeddableIndices(archive);
   const clusterOptions = { precision: options.precision, maxBytes: options.maxClusterBytes };
   // Fail before the slow embedding step when the tree would not fit.
-  checkLinkageSize(embeddedIndex.length, embedder.dim, clusterOptions);
+  const sample = clusterSample(embeddedIndex.length, options.clusterCap ?? DEFAULT_CLUSTER_CAP);
+  checkLinkageSize(sample ? sample.length : embeddedIndex.length, embedder.dim, clusterOptions);
   const texts = embeddedIndex.map((i) => archive.posts[i]!.clean_text);
   onProgress?.({ stage: "embed", done: 0, total: texts.length });
   const embeddings = await embedder.embed(texts, {
@@ -164,7 +192,7 @@ export async function embedArchive(
   const langs = embeddedIndex.map((i) => archive.posts[i]!.lang_class);
   const centering = options.center === false ? null : languageMeans(embeddings, embedder.dim, langs);
   const vectors = centering ? centerVectors(embeddings, embedder.dim, langs, centering) : Float64Array.from(embeddings);
-  const linkage = buildLinkage(vectors, embedder.dim, clusterOptions);
+  const linkage = buildLinkage(sample ? gatherRows(vectors, embedder.dim, sample) : vectors, embedder.dim, clusterOptions);
   onProgress?.({ stage: "cluster", done: 1, total: 1 });
   return {
     archive,
@@ -176,14 +204,23 @@ export async function embedArchive(
     centering,
     vectors,
     linkage,
+    sample,
   };
 }
 
 /** Parse → embed → cluster → label → score, with progress events. */
-export async function analyze(input: ArchiveInput | Archive, options: AnalyzeOptions): Promise<Analysis> {
+export async function analyze(input: ArchiveInput | SourceArchive, options: AnalyzeOptions): Promise<Analysis> {
   const { onProgress, signal } = options;
   onProgress?.({ stage: "parse", done: 0, total: 1 });
-  const archive = isArchive(input) ? input : parseArchive(input, options.limits);
+  let archive: SourceArchive;
+  if (isArchive(input)) archive = input;
+  else {
+    if (options.sources === undefined) throw new CoreError("source_unknown", "no sources were given to read the archive with");
+    archive = await options.sources.parse(input, {
+      limits: options.limits,
+      ...(options.sourceId === undefined ? {} : { sourceId: options.sourceId }),
+    });
+  }
   onProgress?.({ stage: "parse", done: 1, total: 1 });
   signal?.throwIfAborted();
   const base = await embedArchive(archive, options);
@@ -224,6 +261,6 @@ export async function alignBrand(
   return brandAlignment(base.embeddings, query);
 }
 
-function isArchive(v: unknown): v is Archive {
-  return typeof v === "object" && v !== null && "posts" in v && "rawTweets" in v;
+function isArchive(v: unknown): v is SourceArchive {
+  return typeof v === "object" && v !== null && "posts" in v && "sourceId" in v;
 }

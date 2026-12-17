@@ -22,6 +22,8 @@ export interface Defaults {
   era_min_posts: number;
   /** Smallest lang_class group that gets its own centering mean. */
   center_min_group: number;
+  /** Most posts Ward clustering runs on; the rest join the nearest cluster centroid. */
+  cluster_sample_cap: number;
 }
 
 export const DEFAULTS: Readonly<Defaults> = Object.freeze({
@@ -38,6 +40,7 @@ export const DEFAULTS: Readonly<Defaults> = Object.freeze({
   top_terms: defaultsJson.top_terms,
   era_min_posts: defaultsJson.era_min_posts,
   center_min_group: defaultsJson.center_min_group,
+  cluster_sample_cap: defaultsJson.cluster_sample_cap,
 });
 
 export const ARABIZI_WORDS: readonly string[] = arabiziJson;
