@@ -16,7 +16,8 @@
     "test:parity": "vitest run --config vitest.parity.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "bench": "node bench/cluster.ts",
-    "model-check": "node bench/model-check.ts"
+    "model-check": "node bench/model-check.ts",
+    "bench:stages": "node --expose-gc bench/stages.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

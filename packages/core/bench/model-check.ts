@@ -3,7 +3,7 @@
 // ERASE_MODEL_CACHE sets the cache folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseArchive } from "../src/archive.ts";
+import { parseArchive } from "../../sources/x/src/index.ts";
 import { TransformersEmbedder } from "../src/embed/transformers.ts";
 
 const dtype = (process.argv[2] ?? "q8") as "q8" | "fp32";
