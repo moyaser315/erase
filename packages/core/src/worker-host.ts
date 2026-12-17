@@ -1,0 +1,291 @@
+// The worker's door to the outside: it has no Tauri IPC and must not call `fetch` itself, so network requests
+// and the label cache travel as messages to the main thread, which owns the platform `Fetcher` (Tauri's HTTP
+// plugin) and the label store. Worker side: `createHostClient`. Main side: `serveWorkerHost` / `serveWorkerHttp`.
+//
+// Messages (all carry `reqId`; none collide with `WorkerRequest` / `WorkerResponse`):
+//   worker → main  http { url, method, headers?, body?, timeoutMs? }   httpAbort   cacheGet { keys }   cacheSet { entries }
+//   main → worker  httpResult { status, headers, body }   httpError { code, message }   cacheResult { entries }   cacheAck
+// The response body is read to the end on the main thread and sent as text (no streaming across the boundary).
+// Cache calls are best effort: a host that doesn't answer in time counts as a cache miss.
+
+import { CoreError, type CoreErrorCode } from "./errors.ts";
+import {
+  CLOUD_LLM_ORIGINS,
+  guardFetcher,
+  LOCAL_LLM_ORIGINS,
+  originOf,
+  type FetchRequest,
+  type FetchResponse,
+  type Fetcher,
+  type HttpMethod,
+  type Origin,
+} from "./net.ts";
+import type { LabelCache } from "./llm/cache.ts";
+import type { PostLabel } from "./llm/types.ts";
+
+export type HostRequest =
+  | { type: "http"; reqId: number; url: string; method: HttpMethod; headers?: Record<string, string>; body?: string; timeoutMs?: number }
+  | { type: "httpAbort"; reqId: number }
+  | { type: "cacheGet"; reqId: number; keys: string[] }
+  | { type: "cacheSet"; reqId: number; entries: Array<[string, PostLabel]> };
+
+export type HostReply =
+  | { type: "httpResult"; reqId: number; status: number; headers: Record<string, string>; body: string }
+  | { type: "httpError"; reqId: number; code: CoreErrorCode; message: string }
+  | { type: "cacheResult"; reqId: number; entries: Array<[string, PostLabel]> }
+  | { type: "cacheAck"; reqId: number };
+
+const HOST_REPLY_TYPES = new Set(["httpResult", "httpError", "cacheResult", "cacheAck"]);
+const HOST_REQUEST_TYPES = new Set(["http", "httpAbort", "cacheGet", "cacheSet"]);
+const CACHE_TIMEOUT_MS = 15_000;
+const CACHE_CHUNK = 2000;
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
+
+export interface HostClient {
+  /** Fetcher whose requests are served by the main thread. Wrap it in `guardFetcher`. */
+  fetcher: Fetcher;
+  /** Label cache served by the main thread; every failure is a miss. */
+  labelCache: LabelCache;
+  /** Feed every incoming worker message; true when it was a host reply (and so is not a request). */
+  receive(message: unknown): boolean;
+}
+
+/** Worker side of the proxy. `post` sends a message to the main thread. */
+export function createHostClient(post: (message: HostRequest) => void): HostClient {
+  let nextId = 1;
+  const pending = new Map<number, (reply: HostReply) => void>();
+
+  const call = (build: (reqId: number) => HostRequest, signal?: AbortSignal): Promise<HostReply> =>
+    new Promise((resolve, reject) => {
+      if (signal?.aborted === true) return reject(new Error("Request cancelled"));
+      const reqId = nextId++;
+      const abort = (): void => {
+        if (!pending.delete(reqId)) return;
+        post({ type: "httpAbort", reqId });
+        reject(new Error("Request cancelled"));
+      };
+      pending.set(reqId, (reply) => {
+        signal?.removeEventListener("abort", abort);
+        resolve(reply);
+      });
+      signal?.addEventListener("abort", abort, { once: true });
+      post(build(reqId));
+    });
+
+  const fetcher: Fetcher = async (request: FetchRequest): Promise<FetchResponse> => {
+    const reply = await call(
+      (reqId) => ({
+        type: "http",
+        reqId,
+        url: request.url,
+        method: request.method,
+        ...(request.headers === undefined ? {} : { headers: request.headers }),
+        ...(request.body === undefined ? {} : { body: request.body }),
+        ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
+      }),
+      request.signal,
+    );
+    if (reply.type === "httpError") throw new CoreError(reply.code, reply.message);
+    if (reply.type !== "httpResult") throw new CoreError("network_failed", "unexpected host reply");
+    return { status: reply.status, headers: reply.headers, text: async () => reply.body };
+  };
+
+  const withTimeout = async (build: (reqId: number) => HostRequest): Promise<HostReply | null> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CACHE_TIMEOUT_MS);
+    try {
+      return await call(build, controller.signal);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const labelCache: LabelCache = {
+    get: () => undefined,
+    async getMany(keys) {
+      const found = new Map<string, PostLabel>();
+      for (let i = 0; i < keys.length; i += CACHE_CHUNK) {
+        const slice = keys.slice(i, i + CACHE_CHUNK);
+        const reply = await withTimeout((reqId) => ({ type: "cacheGet", reqId, keys: slice }));
+        if (reply?.type === "cacheResult") for (const [k, v] of reply.entries) found.set(k, v);
+      }
+      return found;
+    },
+    async setMany(entries) {
+      const all = [...entries];
+      for (let i = 0; i < all.length; i += CACHE_CHUNK) {
+        await withTimeout((reqId) => ({ type: "cacheSet", reqId, entries: all.slice(i, i + CACHE_CHUNK) }));
+      }
+    },
+  };
+
+  return {
+    fetcher,
+    labelCache,
+    receive(message) {
+      if (!isObj(message) || typeof message["type"] !== "string" || !HOST_REPLY_TYPES.has(message["type"])) return false;
+      const reqId = message["reqId"];
+      if (typeof reqId === "number") {
+        const resolve = pending.get(reqId);
+        if (resolve !== undefined) {
+          pending.delete(reqId);
+          resolve(message as unknown as HostReply);
+        }
+      }
+      return true;
+    },
+  };
+}
+
+/** What `serveWorkerHost` needs from a Web Worker (or any port with the same three methods). */
+export interface WorkerPort {
+  postMessage(message: unknown): void;
+  addEventListener(type: "message", listener: (event: { data: unknown }) => void): void;
+  removeEventListener(type: "message", listener: (event: { data: unknown }) => void): void;
+}
+
+export interface ServeOptions {
+  /** The platform fetcher (Tauri's HTTP plugin). Required to serve `http` messages. */
+  fetcher?: Fetcher;
+  /** The label store. Required to serve cache messages. */
+  labelCache?: LabelCache;
+  /**
+   * Origins `http` messages may reach (or a function returning them, called per request, so a freshly chosen
+   * custom base URL can be added). Default: the local and cloud LLM hosts of `net.ts`.
+   */
+  allowedOrigins?: Iterable<Origin> | (() => Iterable<Origin>);
+}
+
+const METHODS = new Set<string>(["GET", "POST", "DELETE"]);
+const MAX_BODY_CHARS = 8_000_000;
+const NETWORK_CODES = new Set<CoreErrorCode>([
+  "network_cancelled",
+  "network_failed",
+  "network_host_not_allowed",
+  "network_redirect",
+  "network_timeout",
+]);
+
+function validHttp(m: Obj): boolean {
+  if (typeof m["url"] !== "string" || m["url"].length > 4096) return false;
+  if (typeof m["method"] !== "string" || !METHODS.has(m["method"])) return false;
+  if (m["body"] !== undefined && (typeof m["body"] !== "string" || m["body"].length > MAX_BODY_CHARS)) return false;
+  if (m["timeoutMs"] !== undefined && (typeof m["timeoutMs"] !== "number" || !(m["timeoutMs"] > 0))) return false;
+  const headers = m["headers"];
+  if (headers !== undefined) {
+    if (!isObj(headers)) return false;
+    for (const [k, v] of Object.entries(headers)) {
+      if (typeof v !== "string" || /[\r\n\0]/.test(k + v)) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Main-thread side: answers the worker's `http` and cache messages. Returns a function that stops serving
+ * (and aborts requests still in flight). Messages that are not host requests are ignored, so the UI bridge
+ * can listen on the same worker for `WorkerResponse`s.
+ */
+export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () => void {
+  const inflight = new Map<number, AbortController>();
+  const allowed = (): Iterable<Origin> => {
+    const a = options.allowedOrigins;
+    return a === undefined ? [...LOCAL_LLM_ORIGINS, ...CLOUD_LLM_ORIGINS] : typeof a === "function" ? a() : a;
+  };
+  const reply = (r: HostReply): void => worker.postMessage(r);
+  const fail = (reqId: number, code: CoreErrorCode, message: string): void =>
+    reply({ type: "httpError", reqId, code, message });
+
+  async function http(reqId: number, m: HostRequest & { type: "http" }): Promise<void> {
+    if (options.fetcher === undefined) return fail(reqId, "network_failed", "this host serves no network");
+    const controller = new AbortController();
+    inflight.set(reqId, controller);
+    try {
+      originOf(m.url);
+      const guarded = guardFetcher(options.fetcher, allowed());
+      const response = await guarded({
+        url: m.url,
+        method: m.method,
+        ...(m.headers === undefined ? {} : { headers: m.headers }),
+        ...(m.body === undefined ? {} : { body: m.body }),
+        ...(m.timeoutMs === undefined ? {} : { timeoutMs: m.timeoutMs }),
+        signal: controller.signal,
+      });
+      const body = await response.text();
+      reply({ type: "httpResult", reqId, status: response.status, headers: response.headers, body });
+    } catch (error) {
+      // Only network_* codes and their own texts cross back: a platform error may quote a URL or a header.
+      if (error instanceof CoreError && NETWORK_CODES.has(error.code)) fail(reqId, error.code, error.message);
+      else fail(reqId, "network_failed", "request failed");
+    } finally {
+      inflight.delete(reqId);
+    }
+  }
+
+  async function cache(reqId: number, m: Obj): Promise<void> {
+    const store = options.labelCache;
+    const isGet = m["type"] === "cacheGet";
+    try {
+      if (isGet) {
+        const keys = m["keys"];
+        if (store === undefined || !Array.isArray(keys) || keys.length > 10_000 || !keys.every((k) => typeof k === "string")) {
+          return reply({ type: "cacheResult", reqId, entries: [] });
+        }
+        const found = new Map<string, PostLabel>();
+        if (store.getMany !== undefined) {
+          for (const [k, v] of await store.getMany(keys as string[])) found.set(k, v);
+        } else {
+          for (const k of keys as string[]) {
+            const label = await store.get(k);
+            if (label !== undefined) found.set(k, label);
+          }
+        }
+        reply({ type: "cacheResult", reqId, entries: [...found] });
+      } else {
+        const entries = m["entries"];
+        if (store !== undefined && Array.isArray(entries) && entries.length <= 10_000) {
+          await store.setMany(new Map(entries as Array<[string, PostLabel]>));
+        }
+        reply({ type: "cacheAck", reqId });
+      }
+    } catch {
+      reply(isGet ? { type: "cacheResult", reqId, entries: [] } : { type: "cacheAck", reqId });
+    }
+  }
+
+  const listener = (event: { data: unknown }): void => {
+    const m = event.data;
+    if (!isObj(m) || typeof m["type"] !== "string" || !HOST_REQUEST_TYPES.has(m["type"])) return;
+    const reqId = m["reqId"];
+    if (typeof reqId !== "number") return;
+    switch (m["type"]) {
+      case "http":
+        if (validHttp(m)) void http(reqId, m as unknown as HostRequest & { type: "http" });
+        else fail(reqId, "network_failed", "invalid request");
+        break;
+      case "httpAbort":
+        inflight.get(reqId)?.abort();
+        break;
+      default:
+        void cache(reqId, m);
+    }
+  };
+  worker.addEventListener("message", listener);
+  return () => {
+    worker.removeEventListener("message", listener);
+    for (const c of inflight.values()) c.abort();
+  };
+}
+
+/** `serveWorkerHost` for the network only: `serveWorkerHttp(worker, fetcher)`. */
+export function serveWorkerHttp(
+  worker: WorkerPort,
+  fetcher: Fetcher,
+  options: Omit<ServeOptions, "fetcher" | "labelCache"> = {},
+): () => void {
+  return serveWorkerHost(worker, { ...options, fetcher });
+}
