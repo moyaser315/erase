@@ -1,0 +1,24 @@
+{
+  "name": "@erase/source-bluesky",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bluesky source for erase: repository export (CAR) importer, links and cleanup guide. Not enabled in the app yet.",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./conformance": "./test/conformance.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@erase/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
