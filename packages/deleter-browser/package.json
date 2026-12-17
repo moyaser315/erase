@@ -1,0 +1,25 @@
+{
+  "name": "@erase/deleter-browser",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Node sidecar that deletes the user's own posts through a browser window the user signs in to",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:sea": "sh scripts/build-sea.sh",
+    "test": "vitest run",
+    "test:sea": "ERASE_SEA=1 vitest run test/e2e.test.ts test/install.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "copy-to-desktop": "node scripts/copy-to-desktop.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.25.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
