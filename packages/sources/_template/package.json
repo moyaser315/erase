@@ -1,0 +1,23 @@
+{
+  "name": "@erase/source-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Copy this folder to start a new source (see README.md in @erase/source-x). Not part of the workspace.",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@erase/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
