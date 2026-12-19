@@ -1,3 +1,4 @@
+import { clusterMerges, clusterName } from "../topics/model.ts";
 import { applyMerges, borderline, decide, DEFAULTS, type Analysis, type Mark, type Post, type ProjectState } from "@erase/core";
 
 /** Why a post is in the review queue, most useful reason first. */
@@ -67,10 +68,11 @@ export function buildClusterQueue(
   const { posts } = analysis.archive;
   const { categorization, embeddedIndex } = analysis;
   if (categorization === undefined) return [];
-  const merged = applyMerges(categorization.primary, project.merges);
+  const merges = clusterMerges(categorization, project);
+  const merged = applyMerges(categorization.primary, merges);
   const root = applyMerges(
     Int32Array.from({ length: categorization.count }, (_, c) => c),
-    project.merges,
+    merges,
   );
   const scores = new Map<string, ScoreList>();
   embeddedIndex.forEach((postIdx, row) => {
@@ -90,7 +92,7 @@ export function buildClusterQueue(
     project.tau ?? DEFAULTS.tau,
   );
   const byId = new Map(posts.map((p, i) => [p.id, { post: p, topic: merged[i] ?? -1 }]));
-  const nameOf = (id: number): string => project.renames[String(id)] || (categorization.labels[id]?.slice(0, 3).join(", ") ?? "") || `Group ${id + 1}`;
+  const nameOf = (id: number): string => clusterName(id, project, categorization.labels[id] ?? [], categorization.topics?.[id] ?? -1);
   const markOf2 = (id: number): Mark => (has(project.category_marks, String(id)) ? project.category_marks[String(id)]! : "keep");
   const hidden = new Set(project.rejected);
   const items: Array<ReviewItem & { engagement: number }> = [];

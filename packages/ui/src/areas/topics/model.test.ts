@@ -1,6 +1,7 @@
-import { filterPosts, newProject, type ProjectState } from "@erase/core";
+import { TOPICS, filterPosts, newProject, type Analysis, type ProjectState } from "@erase/core";
 import { describe, expect, it } from "vitest";
-import { buildModel, decisionsFor, hideTopic, mergeTopics, renameProblem, renameTopic, setPostMark, setTopicMark, topicMark } from "./model.ts";
+import { syntheticPost } from "../../test/factories.ts";
+import { buildModel, clusterMerges, clusterTopicLens, decisionsFor, hideTopic, mergeTopics, renameProblem, renameTopic, setPostMark, setTopicMark, topicMark } from "./model.ts";
 import { CLUSTERS, ID, POSTS, aiProject, clusterProject } from "./test-data.tsx";
 
 const ai = (p: ProjectState = aiProject()) => ({ project: p, model: buildModel(POSTS, p, null)! });
@@ -126,4 +127,68 @@ describe("search folds Arabic letters, case and hashtags", () => {
 
 it("project defaults are untouched by a new project", () => {
   expect(newProject({ k: 5 }).post_marks).toEqual({});
+});
+
+describe("built-in topic names for groups", () => {
+  // Five groups: 0 and 3 lean to Football, 1 to Programming, 2 to Daily life (everyday), 4 has no topic.
+  const FOOTBALL = TOPICS.findIndex((t) => t.id === "football");
+  const PROGRAMMING = TOPICS.findIndex((t) => t.id === "programming");
+  const DAILY = TOPICS.findIndex((t) => t.id === "daily-life");
+  const texts = ["الاهلي كسب الماتش", "fixed the bug in my code", "صباح الخير يا جماعة", "el ahly kesb el match", "random words here"];
+  const posts = texts.map((text, i) => syntheticPost({ id: String(9000 + i), text, clean_text: text }));
+  const analysis = {
+    archive: { posts, likes: [], account: null, deleted: [] },
+    categorization: {
+      count: 5,
+      primary: Int32Array.from([0, 1, 2, 3, 4]),
+      labels: [["الاهلي", "الماتش"], ["bug", "code"], ["صباح", "الخير"], ["ahly", "match"], ["random", "words"]],
+      topics: [FOOTBALL, PROGRAMMING, DAILY, FOOTBALL, -1],
+    },
+  } as unknown as Analysis;
+  const project = (): Pick<ProjectState, "merges" | "renames"> & { rejected: number[] } => ({ merges: {}, renames: {}, rejected: [] });
+
+  it("names groups by their topic, merges groups with the same topic and keeps the words as the description", () => {
+    const lens = clusterTopicLens(analysis, project());
+    expect(lens.primary).toEqual({ "9000": 0, "9001": 1, "9002": 2, "9003": 0, "9004": 4 });
+    expect(lens.names[0]).toBe("Football");
+    expect(lens.names[1]).toBe("Programming and software");
+    expect(lens.names[4]).toBe("random · words");
+    expect(lens.descriptions[0]).toBe("Common words: الاهلي, الماتش");
+    expect(lens.background).toEqual([2]);
+  });
+
+  it("keeps same-topic groups together after a rename, and a renamed everyday topic is no longer background", () => {
+    const p = project();
+    p.renames = { "0": "الكورة", "2": "Morning posts" };
+    const lens = clusterTopicLens(analysis, p);
+    expect(lens.primary["9003"]).toBe(0);
+    expect(lens.names[0]).toBe("الكورة");
+    expect(lens.background).toEqual([]);
+  });
+
+  it("follows the user's merges: a group merged by hand takes its topic's other groups along", () => {
+    const p = project();
+    p.merges = { "0": 1 };
+    expect(clusterMerges(analysis.categorization, p)).toEqual({ "0": 1, "3": 1 });
+    p.rejected = [0];
+    p.merges = {};
+    expect(clusterMerges(analysis.categorization, p)).toEqual({});
+  });
+
+  it("never makes a loop", () => {
+    const p = project();
+    p.merges = { "0": 2 };
+    const merges = clusterMerges({ ...analysis.categorization, topics: [FOOTBALL, PROGRAMMING, FOOTBALL, PROGRAMMING, -1] }, p);
+    const seen = (start: number): boolean => {
+      const visited = new Set<number>();
+      let c = start;
+      while (Object.hasOwn(merges, String(c))) {
+        if (visited.has(c)) return true;
+        visited.add(c);
+        c = merges[String(c)]!;
+      }
+      return false;
+    };
+    for (let id = 0; id < 5; id++) expect(seen(id)).toBe(false);
+  });
 });

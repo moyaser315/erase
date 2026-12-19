@@ -1,4 +1,5 @@
 import { applyMerges, decide, decideClusters, nullRecord, type Analysis, type Mark, type Post } from "@erase/core";
+import { clusterMerges } from "../topics/model.ts";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildPlan, previewPosts, usesAi } from "./plan.ts";
 import { freshProject, syntheticAnalysis, withAiLabels } from "./test-data.ts";
@@ -20,13 +21,18 @@ describe("buildPlan", () => {
     const project = freshProject(analysis);
     const biggest = [...analysis.categorization.sizes.entries()].sort((a, b) => b[1] - a[1])[0]![0];
     project.category_marks = Object.assign(nullRecord<Mark>(), { [String(biggest)]: "delete" as const });
-    const firstKept = analysis.archive.posts.find((_, i) => analysis.categorization.primary[i] !== biggest)!;
+    const root = clusterMerges(analysis.categorization, project);
+    const firstKept = analysis.archive.posts.find((_, i) => {
+      const c = analysis.categorization.primary[i]!;
+      return c !== biggest && (root[String(c)] ?? c) !== biggest;
+    })!;
     project.post_marks = Object.assign(nullRecord<Mark>(), { [firstKept.id]: "delete" as const });
 
     const plan = buildPlan(analysis, project);
 
     const ids = analysis.archive.posts.map((p) => p.id);
-    const merged = applyMerges(analysis.categorization.primary, project.merges);
+    // Groups with the same built-in topic count as one topic, here as on the Topics screen.
+    const merged = applyMerges(analysis.categorization.primary, clusterMerges(analysis.categorization, project));
     const byPost = new Map(analysis.archive.posts.map((p, i) => [p.id, [merged[i]!]]));
     const expected = [...decideClusters(ids, byPost, project)].filter(([, m]) => m === "delete").map(([id]) => id);
     expect(plan.deleteIds).toEqual(expected);

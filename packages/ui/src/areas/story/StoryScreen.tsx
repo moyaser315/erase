@@ -46,11 +46,14 @@ function Charts({ data, focusText }: { data: StoryData; focusText: string }) {
   const zone = useMemo(() => localZone(), []);
   return (
     <>
-      <Panel>
-        <h2 className="text-xl font-extrabold">{strings.eras.title}</h2>
-        <p className="mb-3 text-fg-muted">{strings.eras.description}</p>
-        {specs.eras ? <Chart spec={specs.eras} title={strings.eras.title} testId="chart-eras" hideTitle /> : <p className="py-6 text-center text-fg-muted">{strings.eras.empty}</p>}
-      </Panel>
+      {/* No chart at all when no topic clearly led for long enough: an empty timeline says nothing. */}
+      {specs.eras ? (
+        <Panel>
+          <h2 className="text-xl font-extrabold">{strings.eras.title}</h2>
+          <p className="mb-3 text-fg-muted">{strings.eras.description}</p>
+          <Chart spec={specs.eras} title={strings.eras.title} testId="chart-eras" hideTitle />
+        </Panel>
+      ) : null}
 
       <Chapters data={data} owner={owner} {...source} />
 

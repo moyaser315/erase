@@ -1,6 +1,14 @@
 /** All user-visible text of the story area. Keep every string here so an Arabic interface can be added later. */
 const number = (n: number): string => n.toLocaleString("en-US");
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2020Q2", "2021Q1" → "Apr 2020 – Mar 2021": quarters as months people read. */
+export const quarterRange = (start: string, end: string): string => {
+  const month = (q: string, last: boolean): string => `${MONTHS[(Number(q.slice(5)) - 1) * 3 + (last ? 2 : 0)] ?? ""} ${q.slice(0, 4)}`;
+  return `${month(start, false)} – ${month(end, true)}`;
+};
+/** 0.34 → "1 in 3", 0.62 → "62%": small shares read better as "1 in N". */
+const shareText = (x: number): string => (x < 0.5 && x > 0 && Math.abs(1 / x - Math.round(1 / x)) < 0.15 ? `1 in ${Math.round(1 / x)}` : percent(x));
 
 export const strings = {
   title: "Your story",
@@ -26,7 +34,7 @@ export const strings = {
     topTopic: "Your #1 topic",
     topTopicDetail: (share: number) => `${percent(share)} of posts with a topic`,
     longestEra: "Longest era",
-    longestEraDetail: (start: string, end: string, quarters: number) => `${start} – ${end} · ${quarters} ${quarters === 1 ? "quarter" : "quarters"}`,
+    longestEraDetail: (start: string, end: string) => quarterRange(start, end),
     rising: "Rising",
     left: "Left behind",
     shift: (early: number, late: number) => `${percent(early)} → ${percent(late)} of your posts`,
@@ -45,18 +53,18 @@ export const strings = {
   timeZoneNote: (zone: string) => `Times of day use your computer's time zone (${zone}).`,
   eras: {
     title: "Your eras",
-    description: "An era is a run of quarters where one topic led your posts. Posts with no clear topic are left out.",
-    empty: "There are not enough posts in each quarter to find eras yet.",
-    tooltip: (name: string, start: string, end: string, share: number) => `${name}<br/>${start} – ${end}<br/>${percent(share)} of those posts`,
+    description: "Stretches of at least six months when one topic clearly led what you posted. Posts with no clear topic, and everyday chatter like greetings, are left out.",
+    empty: "No topic led your posts for long enough to make an era.",
+    tooltip: (name: string, start: string, end: string, share: number) => `${name}<br/>${quarterRange(start, end)}<br/>${shareText(share)} of your posts then`,
     summary: (count: number, topics: number, first: string, last: string) =>
-      `Timeline of ${count} eras across ${topics} topics, from ${first} to ${last}.`,
+      `Timeline of ${count} ${count === 1 ? "era" : "eras"} across ${topics} ${topics === 1 ? "topic" : "topics"}, ${quarterRange(first, last)}.`,
   },
   chapters: {
     title: "Your story in chapters",
     description: "Your longest eras, each with the post people liked most.",
     chapterTitle: (n: number) => `Chapter ${n}`,
-    when: (start: string, end: string, quarters: number) => `${start} – ${end} · ${quarters} ${quarters === 1 ? "quarter" : "quarters"}`,
-    share: (share: number) => `${percent(share)} of your posts then`,
+    when: (start: string, end: string) => quarterRange(start, end),
+    share: (share: number) => `${shareText(share)} of your posts then`,
     noPost: "No standout post in this era.",
   },
   charts: {

@@ -54,7 +54,9 @@ export function fakeProject(posts: readonly Post[], options: { focus?: boolean; 
   if (options.focus) project.llm_focus = "AI and software";
   const relevance = ["keep", "borderline", "off_topic"] as const;
   posts.forEach((p, i) => {
-    const topic = i % 11 === 0 ? "No topic" : FAKE_TOPICS[i % FAKE_TOPICS.length]!;
+    // Each quarter of the history has a clear main topic (two posts in three), so it reads as eras.
+    const main = Math.floor((i / posts.length) * FAKE_TOPICS.length);
+    const topic = i % 11 === 0 ? "No topic" : FAKE_TOPICS[i % 3 === 0 ? i % FAKE_TOPICS.length : main]!;
     project.labels[p.id] = {
       categories: [topic],
       has_topic: topic !== "No topic",
@@ -69,9 +71,10 @@ export function fakeProject(posts: readonly Post[], options: { focus?: boolean; 
 
 /** Just enough of an analysis for the story: posts, a primary cluster per post and each cluster's top words. */
 export function fakeAnalysis(posts: readonly Post[]): Analysis {
-  const primary = Int32Array.from(posts.map((_, i) => i % 7 === 0 ? -1 : i % 3));
+  // Like the labels: each third of the history has a clear main group.
+  const primary = Int32Array.from(posts.map((_, i) => (i % 7 === 0 ? -1 : i % 3 === 0 ? i % 3 : Math.floor((i / posts.length) * 3))));
   return {
     archive: { posts: [...posts], likes: [], account: null, deleted: [] },
-    categorization: { primary, labels: [["react", "api"], ["كرة", "القدم"], ["football", "gedan"]] },
+    categorization: { count: 3, primary, labels: [["react", "api"], ["كرة", "القدم"], ["football", "gedan"]] },
   } as unknown as Analysis;
 }

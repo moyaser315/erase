@@ -1,7 +1,5 @@
 import {
   aiLens,
-  applyMerges,
-  clusterLens,
   computeEras,
   highlights,
   hourWeekday,
@@ -11,6 +9,7 @@ import {
   type Post,
   type ProjectState,
 } from "@erase/core";
+import { clusterTopicLens } from "../../areas/topics/model.ts";
 import { categoryColor, MUTED } from "../../theme/index.ts";
 
 /**
@@ -206,17 +205,7 @@ export function shareInputFromState(project: ProjectState | null, analysis: Anal
   if (project.taxonomy !== null && Object.keys(project.labels).length > 0) {
     lens = aiLens(posts, project);
   } else {
-    const cat = analysis.categorization;
-    const merged = applyMerges(cat.primary, project.merges);
-    const primary: Record<string, number> = {};
-    posts.forEach((p, i) => {
-      primary[p.id] = merged[i]!;
-    });
-    const names: Record<string, string> = {};
-    cat.labels.forEach((terms, c) => {
-      names[c] = project.renames[c] ?? (terms.slice(0, 2).join(" ") || `Topic ${c + 1}`);
-    });
-    lens = clusterLens(primary, names);
+    lens = clusterTopicLens(analysis, project);
   }
   return { posts, lens, handle: "", offsetHours: localOffsetHours() };
 }

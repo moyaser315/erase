@@ -29,9 +29,10 @@ describe("topic grid", () => {
     expect(screen.getByTestId("topic-source")).toHaveTextContent("Topics written by AI");
   });
 
-  it("falls back to basic topics from the posts' wording", () => {
+  it("falls back to starter topics and says an AI will change them", () => {
     mount(clusterProject(), CLUSTERS);
-    expect(screen.getByTestId("topic-source")).toHaveTextContent("Basic topics");
+    expect(screen.getByTestId("topic-source")).toHaveTextContent("Starter topics");
+    expect(screen.getByText(/set up an AI/)).toBeInTheDocument();
     expect(tileOf("rust · tooling")).toBeDefined();
   });
 

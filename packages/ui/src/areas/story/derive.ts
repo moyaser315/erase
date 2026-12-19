@@ -1,8 +1,7 @@
-import { clusterName } from "../topics/model.ts";
+import { clusterTopicLens } from "../topics/model.ts";
 import {
   UNLABELED,
   aiLens,
-  clusterLens,
   computeEras,
   eraTopPost,
   hourWeekday,
@@ -77,36 +76,11 @@ export function hasAiTopics(project: Pick<StoryProject, "taxonomy" | "labels"> |
   return project !== null && project.taxonomy !== null && Object.keys(project.labels).length > 0;
 }
 
-function resolveMerge(merges: Readonly<Record<string, number>>, id: number): number {
-  let current = id;
-  for (let i = 0; i < 100; i++) {
-    const next = Object.hasOwn(merges, String(current)) ? merges[String(current)] : undefined;
-    if (next === undefined || next === current) return current;
-    current = next;
-  }
-  return current;
-}
-
-/** The embedding clusters as a lens: merges applied, the user's names or the top words as names. */
+/** The embedding clusters as a lens, named and merged exactly like the Topics screen (built-in topic names). */
 export function clusterLensFor(analysis: Pick<Analysis, "archive" | "categorization">, project: Pick<StoryProject, "merges" | "renames"> | null): CategoryLens {
-  const { posts } = analysis.archive;
-  const { primary, labels } = analysis.categorization;
-  const merges = project?.merges ?? {};
-  const renames = project?.renames ?? {};
-  const byPost: Record<string, number> = {};
-  const names: Record<string, string> = {};
-  posts.forEach((p, i) => {
-    const raw = primary[i] ?? -1;
-    const id = raw < 0 ? -1 : resolveMerge(merges, raw);
-    byPost[p.id] = id;
-    if (names[id] === undefined) {
-      if (id === -1) names[id] = "No text";
-      else {
-        names[id] = clusterName(id, { renames }, labels[id] ?? []);
-      }
-    }
-  });
-  return clusterLens(byPost, names);
+  const lens = clusterTopicLens(analysis, { merges: project?.merges ?? {}, renames: project?.renames ?? {} });
+  if (Object.hasOwn(lens.names, -1)) lens.names[-1] = "No text";
+  return lens;
 }
 
 /** The AI lens once posts are labeled, else the clusters. */

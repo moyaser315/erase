@@ -8,8 +8,10 @@ export const strings = {
   posts,
   number: n,
   aiBadge: "Topics written by AI",
-  basicBadge: "Basic topics from your posts' wording",
-  basicHint: "Set up AI topics for clearer names and a better fit with your focus.",
+  basicBadge: "Starter topics",
+  basicHint:
+    "erase matched your posts to a built-in list of about 60 common topics, on this computer. These will change: set up an AI (free on your computer with Ollama, or an online service with your own key) and it rewrites your topics from your own posts, so they become more personal and more precise.",
+  commonWords: (words: readonly string[]) => `Common words: ${words.join(", ")}`,
 
   loading: "Reading your posts…",
   loadingHint: "Your topics appear here as soon as your posts are ready.",
@@ -99,6 +101,11 @@ export const strings = {
       fitsNone: "Not set",
     },
     peakDetail: (count: number) => posts(count),
+    /** The one-line summary under the topic name. */
+    summary: (p: { count: number; share: string; first: string; last: string; peakYear: number; peakCount: number; likes: number }) =>
+      [`${posts(p.count)} (${p.share} of all)`, p.first === p.last ? p.first : `${p.first} – ${p.last}`, `busiest ${p.peakYear} with ${n(p.peakCount)}`, `${n(p.likes)} likes`].join(" · "),
+    fitsSummary: (fit: number, total: number) => `${n(fit)} of ${n(total)} fit your focus`,
+    deleteShort: "Delete topic",
     fitsDetail: (fit: number, total: number) => `${n(fit)} of ${n(total)} posts`,
     likesDetail: (perPost: number) => `${perPost.toLocaleString("en", { maximumFractionDigits: 1 })} per post`,
     deleteTopic: "Delete this topic",
@@ -123,7 +130,8 @@ export const strings = {
     delete: "Delete",
     own: "Your choice",
     fromTopic: "Follows the topic",
-    group: "Keep or delete this post",
+    group: "Keep or delete this post (keys K and D)",
     reset: "Follow the topic again",
+    resetShort: "Undo",
   },
 } as const;

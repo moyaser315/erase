@@ -16,7 +16,7 @@ export const strings = {
   ai: {
     badgePrivate: "Private",
     badgeOnline: "Online",
-    none: "No AI is set up. Your topics are basic, built only from how posts sound alike.",
+    none: "No AI is set up. Your topics come from a built-in list of common topics; an AI makes them personal.",
     using: (name: string) => `Using ${name}`,
     localName: (preset: string, model: string) => `${preset} on this computer${model ? ` (${model})` : ""}`,
     cloudName: (preset: string, host: string, model: string) => `${preset} at ${host}${model ? ` (${model})` : ""}`,

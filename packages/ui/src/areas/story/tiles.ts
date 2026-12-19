@@ -28,7 +28,7 @@ export function buildTiles(data: StoryData): TileSpec[] {
   if (h.top_category !== null) tiles.push({ id: "top", title: t.topTopic, value: name(h.top_category), detail: t.topTopicDetail(h.top_category_share), color: color(h.top_category) });
   if (h.longest_era !== null) {
     const e = h.longest_era;
-    tiles.push({ id: "era", title: t.longestEra, value: name(e.category), detail: t.longestEraDetail(e.start, e.end, e.quarters), color: color(e.category) });
+    tiles.push({ id: "era", title: t.longestEra, value: name(e.category), detail: t.longestEraDetail(e.start, e.end), color: color(e.category) });
   }
   if (h.rising !== null) tiles.push({ id: "rising", title: t.rising, value: name(h.rising.category), detail: t.shift(h.rising.early, h.rising.late), color: color(h.rising.category) });
   if (h.faded !== null) tiles.push({ id: "left", title: t.left, value: name(h.faded.category), detail: t.shift(h.faded.early, h.faded.late), color: color(h.faded.category) });

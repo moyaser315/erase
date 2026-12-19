@@ -17,7 +17,9 @@ import {
   nullRecord,
   renameCategory,
   selectedForDeletion,
+  TOPICS,
   type Analysis,
+  type Categorization,
   type CategoryLens,
   type CategoryProfile,
   type Mark,
@@ -50,19 +52,61 @@ export function hasAiTopics(project: ProjectState): boolean {
   return project.taxonomy !== null && Object.keys(project.labels).length > 0;
 }
 
-/** Display name of a cluster topic: the user's name, else its top words. */
-export function clusterName(id: number, project: Pick<ProjectState, "renames">, terms: readonly string[]): string {
+/** Display name of a cluster topic: the user's name, else its built-in topic, else its top words. */
+export function clusterName(id: number, project: Pick<ProjectState, "renames">, terms: readonly string[], topic = -1): string {
   if (id === -1) return NO_TOPIC;
   if (Object.hasOwn(project.renames, id)) return project.renames[id]!;
+  if (topic >= 0 && topic < TOPICS.length) return TOPICS[topic]!.name;
   return terms.length > 0 ? terms.slice(0, 3).join(" · ") : `Topic ${id + 1}`;
 }
 
-/** The lens to show: AI topics when labels exist, else the embedding clusters, else null (not analyzed yet). */
-export function buildLens(posts: readonly Post[], project: ProjectState, analysis: Analysis | null): CategoryLens | null {
-  if (hasAiTopics(project)) return aiLens(posts, project);
-  if (analysis === null) return null;
-  const merged = applyMerges(analysis.categorization.primary, project.merges);
-  const hidden = new Set(project.rejected);
+type Naming = Pick<Categorization, "count" | "labels"> & { topics?: readonly number[] };
+
+function rootOf(merges: Readonly<Record<string, number>>, id: number): number {
+  let current = id;
+  for (let i = 0; i < 100; i++) {
+    const next = Object.hasOwn(merges, String(current)) ? merges[String(current)] : undefined;
+    if (next === undefined || next === current) return current;
+    current = next;
+  }
+  return current;
+}
+
+/**
+ * The user's merges plus automatic ones: groups with the same built-in topic (or, without one, the same name) are
+ * one topic, merged into the lowest id. Every screen applies these, so a mark on "Football" covers every Football group, in Clean up too.
+ * Hidden (rejected) groups are left alone.
+ */
+export function clusterMerges(
+  categorization: Naming,
+  project: Pick<ProjectState, "merges" | "renames"> & { rejected?: readonly number[] },
+): Record<string, number> {
+  const merges: Record<string, number> = { ...project.merges };
+  const hidden = new Set(project.rejected ?? []);
+  const destination = new Map<string, number>();
+  for (let id = 0; id < categorization.count; id++) {
+    if (hidden.has(id)) continue;
+    // Keyed by built-in topic, so renaming "Football" to "Soccer" keeps every Football group together.
+    const topic = categorization.topics?.[id] ?? -1;
+    const key = topic >= 0 ? `topic:${topic}` : `name:${clusterName(id, project, categorization.labels[id] ?? [])}`;
+    const target = destination.get(key);
+    if (target === undefined) destination.set(key, rootOf(merges, id));
+    else if (rootOf(project.merges, id) === id && target !== id && rootOf(merges, target) !== id) merges[String(id)] = target;
+  }
+  return merges;
+}
+
+/**
+ * The embedding groups as a lens: merges (the user's and same-name ones) applied, hidden groups as No topic,
+ * built-in topic names unless renamed, the top words as the description, everyday topics as background.
+ */
+export function clusterTopicLens(
+  analysis: Pick<Analysis, "archive" | "categorization">,
+  project: Pick<ProjectState, "merges" | "renames"> & { rejected?: readonly number[] },
+): CategoryLens {
+  const { categorization } = analysis;
+  const merged = applyMerges(categorization.primary, clusterMerges(categorization, project));
+  const hidden = new Set(project.rejected ?? []);
   const primary: Record<string, number> = {};
   const used = new Set<number>();
   const archivePosts = analysis.archive.posts;
@@ -73,15 +117,25 @@ export function buildLens(posts: readonly Post[], project: ProjectState, analysi
     used.add(id);
   }
   const names: Record<string, string> = {};
-  const terms = analysis.categorization.labels;
   const descriptions: Record<string, string> = {};
+  const background: number[] = [];
+  const terms = categorization.labels;
   for (const id of [...used].sort((a, b) => a - b)) {
-    names[id] = clusterName(id, project, terms[id] ?? []);
-    if (id !== -1 && (terms[id]?.length ?? 0) > 0) descriptions[id] = terms[id]!.slice(0, 6).join(", ");
+    const topic = id >= 0 ? (categorization.topics?.[id] ?? -1) : -1;
+    names[id] = clusterName(id, project, terms[id] ?? [], topic);
+    if (id !== -1 && (terms[id]?.length ?? 0) > 0) descriptions[id] = strings.commonWords(terms[id]!.slice(0, 6));
+    if (id !== -1 && !Object.hasOwn(project.renames, id) && topic >= 0 && TOPICS[topic]?.everyday) background.push(id);
   }
-  const lens = clusterLens(primary, names);
+  const lens = clusterLens(primary, names, background);
   lens.descriptions = descriptions;
   return lens;
+}
+
+/** The lens to show: AI topics when labels exist, else the embedding clusters, else null (not analyzed yet). */
+export function buildLens(posts: readonly Post[], project: ProjectState, analysis: Analysis | null): CategoryLens | null {
+  if (hasAiTopics(project)) return aiLens(posts, project);
+  if (analysis === null) return null;
+  return clusterTopicLens(analysis, project);
 }
 
 /** The key a topic's mark is stored under: its name for AI topics, its id for clusters. Null when it can't be marked. */

@@ -10,7 +10,7 @@ import {
   type ProjectState,
 } from "@erase/core";
 import { MUTED, categoryColor } from "../../theme/index.ts";
-import { clusterName as topicName } from "../topics/model.ts";
+import { clusterMerges, clusterName as topicName } from "../topics/model.ts";
 
 export interface KindCounts {
   post: number;
@@ -57,16 +57,17 @@ export function usesAi(project: Pick<ProjectState, "taxonomy" | "labels">): bool
   return project.taxonomy !== null && Object.keys(project.labels).length > 0;
 }
 
-/** Same names as the Topics screen (renames, then the top three words joined with " · "). */
+/** Same names as the Topics screen (renames, then the built-in topic, then the top words). */
 function clusterName(project: ProjectState, analysis: Analysis, id: number): string {
-  return topicName(id < 0 ? -1 : id, project, analysis.categorization.labels[id] ?? []);
+  const { labels, topics } = analysis.categorization;
+  return topicName(id < 0 ? -1 : id, project, labels[id] ?? [], id < 0 ? -1 : (topics?.[id] ?? -1));
 }
 
 /** Keep or delete for every post, the same way the Topics and Review screens decide. */
 export function decisionsFor(analysis: Analysis, project: ProjectState): Map<string, Mark> {
   const ids = analysis.archive.posts.map((p) => p.id);
   if (usesAi(project)) return decide(ids, project);
-  const merged = applyMerges(analysis.categorization.primary, project.merges);
+  const merged = applyMerges(analysis.categorization.primary, clusterMerges(analysis.categorization, project));
   const byPost = new Map<string, number[]>(analysis.archive.posts.map((p, i) => [p.id, [merged[i] ?? -1]]));
   return decideClusters(ids, byPost, project);
 }
@@ -85,7 +86,7 @@ export function buildPlan(analysis: Analysis, project: ProjectState): CleanupPla
       topicOf.set(p.id, { id: String(id), name: lens.names[id] ?? "Unlabeled" });
     }
   } else {
-    const merged = applyMerges(analysis.categorization.primary, project.merges);
+    const merged = applyMerges(analysis.categorization.primary, clusterMerges(analysis.categorization, project));
     posts.forEach((p, i) => {
       const id = merged[i] ?? -1;
       topicOf.set(p.id, { id: String(id), name: clusterName(project, analysis, id) });

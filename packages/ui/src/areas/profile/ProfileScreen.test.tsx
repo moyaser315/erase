@@ -81,7 +81,7 @@ describe("ProfileScreen", () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
       expect(within(row).getByRole("switch")).toBeInTheDocument();
-      expect(row.textContent).toMatch(/from [\d,]+ posts, 2019–2024, X/);
+      expect(row.textContent).toMatch(/from [\d,]+ posts, 20\d\d–20\d\d, X/);
     }
   });
 

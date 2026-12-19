@@ -144,7 +144,7 @@ export const strings = {
     eta: (text: string) => `${text} left`,
   },
   banner: {
-    none: "Your topics are basic. Let an AI sort them properly.",
+    none: "These are starter topics from a built-in list. Set up an AI and they change to fit your own posts.",
     noneButton: "Set up the AI",
     configured: "Your AI is ready. Sort your posts into clear topics.",
     configuredButton: "Start sorting",

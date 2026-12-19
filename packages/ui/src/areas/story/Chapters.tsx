@@ -30,7 +30,7 @@ export function Chapters({ data, owner, sourceId }: { data: StoryData; owner: Po
                   {name}
                 </h3>
                 <div className="text-sm text-fg-muted">
-                  {s.when(chapter.era.start, chapter.era.end, chapter.quarters)} · {s.share(chapter.era.share)}
+                  {s.when(chapter.era.start, chapter.era.end)} · {s.share(chapter.era.share)}
                 </div>
               </div>
               {chapter.post ? (

@@ -244,7 +244,7 @@ describe("the guided card", () => {
     await openWithAnalysis(services);
     renderInApp(<AiSetupBanner />, services, platform);
     const banner = await screen.findByTestId("ai-banner");
-    expect(within(banner).getByText(/Let an AI sort them properly/)).toBeInTheDocument();
+    expect(within(banner).getByText(/starter topics from a built-in list/)).toBeInTheDocument();
     await userEvent.click(within(banner).getByRole("button", { name: "Set up the AI" }));
     expect(await screen.findByText("Where should the AI run?")).toBeInTheDocument();
   });
