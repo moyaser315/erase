@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./vite": "./vite-ort.ts"
   },
   "scripts": {
     "dev": "vite --config vite.dev.config.ts",

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import { serveOrtFiles } from "@erase/ui/vite";
 import { contentSecurityPolicy, headersFile, isolationHeaders } from "./src/csp.ts";
 
 /** Adds the strict CSP meta tag (dev gets the relaxed one Vite needs) and writes `dist/_headers`. */
@@ -32,7 +33,7 @@ function csp(): Plugin {
 // Cross-origin isolation (COOP/COEP) gives SharedArrayBuffer, which multi-threaded ONNX Runtime needs
 // (about 12.5 s against 67-100 s single-threaded in the M0 spike). Static hosts get the same headers from dist/_headers.
 export default defineConfig({
-  plugins: [react(), tailwindcss(), csp()],
+  plugins: [react(), tailwindcss(), csp(), serveOrtFiles()],
   worker: { format: "es" },
   clearScreen: false,
   build: { target: "es2022" },
