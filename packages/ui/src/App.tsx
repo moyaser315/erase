@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
+import { runAnalysis } from "./state/analysis.ts";
 import { HashRouter, MemoryRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { areas } from "./areas/registry.ts";
 import { Shell } from "./components/Shell.tsx";
@@ -62,7 +63,14 @@ function AppRoutes() {
 
 function Lifecycle({ services, children }: { services: Services; children: ReactNode }) {
   useEffect(() => {
-    void services.app.getState().boot();
+    void (async () => {
+      await services.app.getState().boot();
+      // A reopened account has its posts but no analysis yet (it lives in memory only): read them again.
+      const { account, analysis } = services.app.getState();
+      if (account !== null && analysis === null) {
+        await runAnalysis(services).catch((error: unknown) => console.warn("erase: could not read the posts again", error));
+      }
+    })();
     const flush = (): void => void services.app.getState().flush();
     const onHide = (): void => {
       if (document.visibilityState === "hidden") flush();
