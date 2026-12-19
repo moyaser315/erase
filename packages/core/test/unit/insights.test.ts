@@ -24,36 +24,56 @@ function split(rows: Array<[Post, number]>): [Post[], number[]] {
 }
 
 describe("computeEras", () => {
-  it("finds dominant categories per quarter, skips small quarters and merges runs", () => {
+  it("needs a clear lead for two quarters; a new clear leader ends the run", () => {
     const [posts, primary] = split([
-      ...quarterPosts(2021, 1, [0, 0, 0, 1, 1]),
-      ...quarterPosts(2021, 2, [0, 0, 1, 1, 2]), // tie between 0 and 1 → 0
-      ...quarterPosts(2021, 3, [1, 1]), // fewer than 5 → skipped
-      ...quarterPosts(2021, 4, [1, 1, 1, 1, 0, -1]), // -1 (no text) not counted
-      ...quarterPosts(2022, 1, [0, 0, 0, 0, 0]),
+      ...quarterPosts(2021, 1, [0, 0, 0, 1, 1]), // 0 leads with 60%
+      ...quarterPosts(2021, 2, [0, 0, 1, 1, 2]), // tie between 0 and 1 → 0, 40%
+      ...quarterPosts(2021, 3, [1, 1]), // fewer than 5 → doesn't qualify
+      ...quarterPosts(2021, 4, [1, 1, 1, 1, 0, -1]), // 1 leads (-1 not counted): ends the 0 run
+      ...quarterPosts(2022, 1, [0, 0, 0, 0, 0]), // 0 again: ends the one-quarter 1 run, which is dropped
     ]);
-    expect(computeEras(posts, primary)).toEqual([
+    // share counts every counted post in the era's quarters: 5 of 10.
+    expect(computeEras(posts, primary)).toEqual([{ start: "2021Q1", end: "2021Q2", category: 0, share: 0.5 }]);
+    expect(computeEras(posts, primary, { minQuarters: 1 })).toEqual([
       { start: "2021Q1", end: "2021Q2", category: 0, share: 0.5 },
       { start: "2021Q4", end: "2021Q4", category: 1, share: 0.8 },
       { start: "2022Q1", end: "2022Q1", category: 0, share: 1 },
     ]);
   });
 
-  it("merges across skipped quarters", () => {
+  it("bridges one quarter without a clear lead, and its posts count toward the share", () => {
     const [posts, primary] = split([
       ...quarterPosts(2020, 1, [3, 3, 3, 3, 3]),
       ...quarterPosts(2020, 2, [1]),
       ...quarterPosts(2020, 3, [3, 3, 3, 3, 2]),
     ]);
-    expect(computeEras(posts, primary)).toEqual([{ start: "2020Q1", end: "2020Q3", category: 3, share: 0.9 }]);
+    expect(computeEras(posts, primary)).toEqual([{ start: "2020Q1", end: "2020Q3", category: 3, share: 0.818182 }]);
+  });
+
+  it("ends a run after more empty or unclear quarters than the gap allows", () => {
+    const [posts, primary] = split([...quarterPosts(2020, 1, [3, 3, 3, 3, 3]), ...quarterPosts(2020, 4, [3, 3, 3, 3, 3])]);
+    expect(computeEras(posts, primary)).toEqual([]); // two empty quarters in between
+    expect(computeEras(posts, primary, { maxGap: 2 })).toEqual([{ start: "2020Q1", end: "2020Q4", category: 3, share: 1 }]);
+  });
+
+  it("skips quarters where no category has the minimum share", () => {
+    const spread = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]; // 0 leads with only 20%
+    const [posts, primary] = split([...quarterPosts(2023, 1, spread), ...quarterPosts(2023, 2, spread)]);
+    expect(computeEras(posts, primary)).toEqual([]);
+    expect(computeEras(posts, primary, { minShare: 0.2 })).toEqual([{ start: "2023Q1", end: "2023Q2", category: 0, share: 0.2 }]);
   });
 
   it("can count posts without text when asked", () => {
-    const [posts, primary] = split(quarterPosts(2020, 1, [-1, -1, -1, 2, 2]));
+    const [posts, primary] = split([...quarterPosts(2020, 1, [-1, -1, -1, 2, 2]), ...quarterPosts(2020, 2, [-1, -1, -1, 2, 2])]);
     expect(computeEras(posts, primary)).toEqual([]);
     expect(computeEras(posts, primary, { includeNoText: true })).toEqual([
-      { start: "2020Q1", end: "2020Q1", category: -1, share: 0.6 },
+      { start: "2020Q1", end: "2020Q2", category: -1, share: 0.6 },
     ]);
+  });
+
+  it("returns nothing without counted posts", () => {
+    const [posts, primary] = split(quarterPosts(2020, 1, [-1, -1]));
+    expect(computeEras(posts, primary)).toEqual([]);
   });
 });
 

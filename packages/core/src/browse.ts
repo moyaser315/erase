@@ -28,6 +28,8 @@ export interface CategoryLens {
   descriptions: Record<string, string>;
   /** Ids of categories with no real topic (No topic, No text). */
   builtin: number[];
+  /** Real topics that are everyday chatter (Daily life, Feelings...): shown and markable, never an era or a trend. */
+  background: number[];
 }
 
 /** What the Browse screen shows. Every field is optional. */
@@ -95,17 +97,21 @@ export function aiLens(posts: readonly Post[], state: Pick<ProjectState, "taxono
     names[UNLABELED] = UNLABELED_NAME;
     builtin.push(UNLABELED);
   }
-  return { source: "ai", primary, names, descriptions, builtin };
+  return { source: "ai", primary, names, descriptions, builtin, background: [] };
 }
 
-/** The embedding clusters; -1 (no text) is built in. */
-export function clusterLens(primary: Readonly<Record<string, number>>, names: Readonly<Record<string, string>>): CategoryLens {
-  return { source: "clusters", primary: { ...primary }, names: { ...names }, descriptions: {}, builtin: [-1] };
+/** The embedding clusters; -1 (no text) is built in. `background`: everyday topics (see `CategoryLens.background`). */
+export function clusterLens(
+  primary: Readonly<Record<string, number>>,
+  names: Readonly<Record<string, string>>,
+  background: readonly number[] = [],
+): CategoryLens {
+  return { source: "clusters", primary: { ...primary }, names: { ...names }, descriptions: {}, builtin: [-1], background: [...background] };
 }
 
-/** Category per post, with built-in categories as -1 so eras and trends skip them. */
+/** Category per post, with built-in and everyday categories as -1 so eras and trends skip them. */
 export function topicIds(lens: CategoryLens): Record<string, number> {
-  const skip = new Set(lens.builtin);
+  const skip = new Set([...lens.builtin, ...(lens.background ?? [])]);
   const out: Record<string, number> = {};
   for (const [pid, cid] of Object.entries(lens.primary)) out[pid] = skip.has(cid) ? -1 : cid;
   return out;

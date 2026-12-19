@@ -66,6 +66,7 @@ export {
   type WordShift,
   type CategoryShare,
 } from "./insights.ts";
+export { TOPICS, categoryTopics, topicLines, topicVectors, type BuiltinTopic } from "./topics.ts";
 export {
   exportCsv,
   exportMarkdown,

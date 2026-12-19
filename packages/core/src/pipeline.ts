@@ -1,4 +1,5 @@
 import { centerVectors, languageMeans, type Centering } from "./center.ts";
+import { categoryTopics, topicLines, topicVectors, TOPICS } from "./topics.ts";
 import {
   buildLinkage,
   checkLinkageSize,
@@ -82,6 +83,8 @@ export interface EmbeddedArchive {
   linkage: Linkage;
   /** Embedded rows the tree covers, ascending; absent or null when it covers every row. */
   sample?: Int32Array | null;
+  /** Built-in topic vectors (`TOPICS` order, row-major, unit length), for naming categories. */
+  topicVectors: Float64Array;
 }
 
 export interface Categorization {
@@ -100,6 +103,8 @@ export interface Categorization {
   centroids: Centroids;
   /** Multi-label scores per embedded post. */
   scores: ScoreList[];
+  /** Built-in topic (index into `TOPICS`) per category id; -1 for an empty category. */
+  topics: number[];
   /** Primary category per post (`archive.posts` order) after rejection; -1 for no text. */
   primary: Int32Array;
 }
@@ -149,6 +154,7 @@ export function categorize(base: EmbeddedArchive, options: CategorizeOptions = {
   for (const c of categories) sizes[c]!++;
   const texts = base.embeddedIndex.map((i) => base.archive.posts[i]!.clean_text);
   const labels = labelCategories(texts, categories, { topTerms: options.topTerms });
+  const topics = categoryTopics(base.embeddings, base.dim, categories, base.topicVectors ?? new Float64Array(0));
   return {
     k,
     count,
@@ -156,6 +162,7 @@ export function categorize(base: EmbeddedArchive, options: CategorizeOptions = {
     postCategories: toPostOrder(base, categories),
     sizes,
     labels,
+    topics,
     ...rescore(base, categories, options),
   };
 }
@@ -188,6 +195,10 @@ export async function embedArchive(
     onProgress: (done, total) => onProgress?.({ stage: "embed", done, total }),
   });
   signal?.throwIfAborted();
+  // The built-in topics' example lines, embedded like posts (a few hundred short lines), to name categories.
+  const lines = topicLines();
+  const lineVectors = await embedder.embed(lines.texts, { kind: "passage", signal });
+  signal?.throwIfAborted();
   onProgress?.({ stage: "cluster", done: 0, total: 1 });
   const langs = embeddedIndex.map((i) => archive.posts[i]!.lang_class);
   const centering = options.center === false ? null : languageMeans(embeddings, embedder.dim, langs);
@@ -205,6 +216,7 @@ export async function embedArchive(
     vectors,
     linkage,
     sample,
+    topicVectors: topicVectors(lineVectors, embedder.dim, lines.owner, TOPICS.length),
   };
 }
 

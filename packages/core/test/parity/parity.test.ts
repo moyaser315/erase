@@ -13,6 +13,7 @@ import { computeEras } from "../../src/insights.ts";
 import { labelCategories } from "../../src/label.ts";
 import { adjustedRandIndex, cosine } from "../../src/metrics.ts";
 import { computeCentroids, primaryOf, scoreVectors } from "../../src/score.ts";
+import { categoryTopics, topicLines, topicVectors, TOPICS } from "../../src/topics.ts";
 import type { ScoreList } from "../../src/types.ts";
 import { utf8Encode } from "../../src/util.ts";
 
@@ -190,6 +191,30 @@ describe.skipIf(!READY)("parity with the Python prototype", () => {
         expect(Buffer.from(out).equals(expected)).toBe(true);
       },
     );
+  });
+
+  describe.skipIf(!has("topic_embeddings.f32"))("built-in topic names (from the Python embeddings)", () => {
+    const lines = topicLines();
+    const loadTopics = (): Float64Array => {
+      const buf = readFileSync(join(GOLDEN, "topic_embeddings.f32"));
+      expect(buf.byteLength).toBe(lines.texts.length * DIM * 4);
+      const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const raw = Float32Array.from({ length: lines.texts.length * DIM }, (_, i) => view.getFloat32(i * 4, true));
+      return topicVectors(raw, DIM, lines.owner, TOPICS.length);
+    };
+    for (const k of KS) {
+      it.skipIf(!has(`topics-k${k}.json`) || !has(`categories-k${k}.json`))(`names >= 95% of categories the same at k=${k}`, () => {
+        const { ids, vectors: raw } = loadEmbeddings();
+        const cats = golden<Record<string, number>>(`categories-k${k}.json`);
+        const expected = golden<Record<string, string>>(`topics-k${k}.json`);
+        const got = categoryTopics(raw, DIM, Int32Array.from(ids, (id) => cats[id] ?? -1), loadTopics());
+        const keys = Object.keys(expected);
+        const same = keys.filter((c) => TOPICS[got[Number(c)]!]?.id === expected[c]).length;
+        console.info(`topics k=${k}: ${same}/${keys.length} categories named the same`);
+        expect(keys.length).toBeGreaterThan(0);
+        expect(same / keys.length).toBeGreaterThanOrEqual(0.95);
+      });
+    }
   });
 
   describe.skipIf(!MODEL_TESTS)("embeddings (ERASE_MODEL_TESTS=1)", () => {
