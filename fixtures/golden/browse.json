@@ -223,7 +223,8 @@
     "builtin": [
       5,
       -2
-    ]
+    ],
+    "background": []
   },
   "topic_ids": {
     "949588777757008272": 3,
@@ -1964,7 +1965,8 @@
     "descriptions": {},
     "builtin": [
       -1
-    ]
+    ],
+    "background": []
   },
   "cluster_profiles": [
     {

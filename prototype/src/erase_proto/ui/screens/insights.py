@@ -34,7 +34,7 @@ def render() -> None:
     offset = _offset()
     posts = a.archive.posts
     topic_ids = lz.topic_ids()
-    eras = InsightsService.eras(posts, topic_ids, resources.settings().insights.era_min_posts)
+    eras = InsightsService.eras(posts, topic_ids, resources.settings().insights)
     h = StoryService.highlights(posts, topic_ids, eras, offset)
     colors = lens_colors(lz)
     st.html(stat_tiles(_tiles(h, lz, colors)))

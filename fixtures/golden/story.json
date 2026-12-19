@@ -1,50 +1,14 @@
 {
   "eras": [
     {
-      "start": "2019Q1",
-      "end": "2019Q4",
-      "category": 0,
-      "share": 0.5
-    },
-    {
-      "start": "2020Q1",
-      "end": "2020Q1",
-      "category": 2,
-      "share": 0.333333
-    },
-    {
       "start": "2020Q3",
       "end": "2021Q1",
       "category": 1,
-      "share": 0.384615
-    },
-    {
-      "start": "2021Q3",
-      "end": "2021Q3",
-      "category": 2,
-      "share": 0.333333
+      "share": 0.352941
     },
     {
       "start": "2023Q1",
       "end": "2023Q2",
-      "category": 0,
-      "share": 0.363636
-    },
-    {
-      "start": "2023Q4",
-      "end": "2023Q4",
-      "category": 1,
-      "share": 0.333333
-    },
-    {
-      "start": "2024Q1",
-      "end": "2024Q1",
-      "category": 2,
-      "share": 0.4
-    },
-    {
-      "start": "2025Q1",
-      "end": "2026Q2",
       "category": 0,
       "share": 0.363636
     }
@@ -63,10 +27,10 @@
       "top_category": 0,
       "top_category_share": 0.284722,
       "longest_era": {
-        "category": 0,
-        "start": "2025Q1",
-        "end": "2026Q2",
-        "quarters": 6
+        "category": 1,
+        "start": "2020Q3",
+        "end": "2021Q1",
+        "quarters": 3
       },
       "rising": {
         "category": 1,
@@ -104,10 +68,10 @@
       "top_category": 0,
       "top_category_share": 0.284722,
       "longest_era": {
-        "category": 0,
-        "start": "2025Q1",
-        "end": "2026Q2",
-        "quarters": 6
+        "category": 1,
+        "start": "2020Q3",
+        "end": "2021Q1",
+        "quarters": 3
       },
       "rising": {
         "category": 1,
@@ -145,10 +109,10 @@
       "top_category": 0,
       "top_category_share": 0.284722,
       "longest_era": {
-        "category": 0,
-        "start": "2025Q1",
-        "end": "2026Q2",
-        "quarters": 6
+        "category": 1,
+        "start": "2020Q3",
+        "end": "2021Q1",
+        "quarters": 3
       },
       "rising": {
         "category": 1,
@@ -186,10 +150,10 @@
       "top_category": 0,
       "top_category_share": 0.284722,
       "longest_era": {
-        "category": 0,
-        "start": "2025Q1",
-        "end": "2026Q2",
-        "quarters": 6
+        "category": 1,
+        "start": "2020Q3",
+        "end": "2021Q1",
+        "quarters": 3
       },
       "rising": {
         "category": 1,
@@ -966,13 +930,7 @@
     }
   },
   "era_top": [
-    "1153236218947380063",
-    "1226629734016475637",
     "1287774141725968849",
-    "1438909041511246839",
-    "1621955749782501568",
-    "1737585612904513106",
-    "1747755928249567184",
-    "1886870750138571243"
+    "1621955749782501568"
   ]
 }

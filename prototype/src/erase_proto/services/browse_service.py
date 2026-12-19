@@ -44,9 +44,17 @@ class BrowseService:
         )
 
     @staticmethod
-    def cluster_lens(primary: Mapping[str, int], names: Mapping[int, str]) -> CategoryLens:
-        """The embedding clusters; -1 (no text) is built in."""
-        return CategoryLens(source=LensSource.CLUSTERS, primary=dict(primary), names=dict(names), builtin=[-1])
+    def cluster_lens(
+        primary: Mapping[str, int], names: Mapping[int, str], background: Sequence[int] = ()
+    ) -> CategoryLens:
+        """The embedding clusters; -1 (no text) is built in and background ids are everyday chatter."""
+        return CategoryLens(
+            source=LensSource.CLUSTERS,
+            primary=dict(primary),
+            names=dict(names),
+            builtin=[-1],
+            background=list(background),
+        )
 
     @staticmethod
     def post_url(username: str, post: Post) -> str | None:

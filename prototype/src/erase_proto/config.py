@@ -54,7 +54,12 @@ class SharedDefaultsSource(PydanticBaseSettingsSource):
                 "top_terms": shared.top_terms,
             },
             "scoring": {"tau": shared.tau, "delta": shared.delta},
-            "insights": {"era_min_posts": shared.era_min_posts},
+            "insights": {
+                "era_min_posts": shared.era_min_posts,
+                "era_min_share": shared.era_min_share,
+                "era_max_gap": shared.era_max_gap,
+                "era_min_quarters": shared.era_min_quarters,
+            },
         }
 
     def _resources_dir(self) -> Path:

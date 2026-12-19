@@ -9,11 +9,14 @@ from erase_proto.clock import SystemClock
 from erase_proto.config import Settings
 from erase_proto.enums.embedding import EmbedderKind
 from erase_proto.repositories.resource_repository import ResourceRepository
+from erase_proto.schemas.analysis import FloatMatrix
 from erase_proto.schemas.categories import TopicRules
 from erase_proto.schemas.deletion import XToken
 from erase_proto.schemas.llm import LlmConnection
+from erase_proto.schemas.resources import BuiltinTopics
 from erase_proto.schemas.text import Lexicon
 from erase_proto.services.text_service import TextService
+from erase_proto.services.topic_naming_service import TopicNamingService
 from erase_proto.services.topic_rule_service import TopicRuleService
 from erase_proto.services.workspace_service import WorkspaceService
 from erase_proto.services.x_auth_service import XAuthService
@@ -27,6 +30,19 @@ def settings() -> Settings:
 @st.cache_resource
 def lexicon() -> Lexicon:
     return TextService.lexicon(ResourceRepository.load_word_lists(settings().paths.resources_dir))
+
+
+@st.cache_resource
+def topics() -> BuiltinTopics:
+    return ResourceRepository.load_topics(settings().paths.resources_dir)
+
+
+@st.cache_resource
+def topic_vectors(kind: EmbedderKind) -> FloatMatrix:
+    """Built-in topic vectors from the given embedder, computed once per session."""
+    cache_dir = WorkspaceService.cache_dir(settings().paths)
+    lines = TopicNamingService.line_vectors(embedding_client(kind), topics().topics, cache_dir)
+    return TopicNamingService.topic_vectors(lines, topics().topics)
 
 
 @st.cache_resource

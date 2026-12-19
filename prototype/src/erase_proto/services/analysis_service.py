@@ -16,6 +16,7 @@ from erase_proto.services.embedding_service import EmbeddingService
 from erase_proto.services.label_service import LabelService
 from erase_proto.services.scoring_service import ScoringService
 from erase_proto.services.text_service import TextService
+from erase_proto.services.topic_naming_service import TopicNamingService
 
 logger = logging.getLogger(__name__)
 
@@ -93,8 +94,9 @@ class AnalysisService:
         merges: Mapping[int, int] | None = None,
         rejected: Iterable[int] = (),
         centered: bool = True,
+        topic_vectors: FloatMatrix | None = None,
     ) -> CategoryView:
-        """Cut at k, apply merges, label each category and score every post."""
+        """Cut at k, apply merges, label each category, score every post and name each by its built-in topic."""
         rows = AnalysisService.cut_rows(analysis, k, centered)
         groups = AnalysisService.apply_merges(rows, merges or {})
         group_ids = sorted(set(groups.tolist()))
@@ -110,6 +112,11 @@ class AnalysisService:
             labels=labels,
             scores=scores,
             primary_rows=ScoringService.primary(scores),
+            topics=(
+                {}
+                if topic_vectors is None
+                else TopicNamingService.category_topics(analysis.embeddings, groups, topic_vectors)
+            ),
         )
 
     @staticmethod

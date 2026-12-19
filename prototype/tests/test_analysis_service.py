@@ -8,6 +8,7 @@ from erase_proto.clients.embedding_client import OfflineEmbeddingClient
 from erase_proto.config import Settings
 from erase_proto.enums.health import HealthStatus
 from erase_proto.repositories.embedding_cache_repository import EmbeddingCacheRepository
+from erase_proto.repositories.resource_repository import ResourceRepository
 from erase_proto.schemas.archive import Archive
 from erase_proto.schemas.settings import PathSettings
 from erase_proto.schemas.text import Lexicon
@@ -17,6 +18,7 @@ from erase_proto.services.centering_service import CenteringService
 from erase_proto.services.clustering_service import ClusteringService
 from erase_proto.services.embedding_service import PASSAGE_PREFIX, EmbeddingService
 from erase_proto.services.insights_service import InsightsService
+from erase_proto.services.topic_naming_service import TopicNamingService
 from erase_proto.services.workspace_service import WorkspaceService
 
 
@@ -52,6 +54,7 @@ def test_end_to_end_offline(archive: Archive, tmp_path: Path, settings: Settings
     top = settings.clustering.top_terms
     tau, delta = settings.scoring.tau, settings.scoring.delta
     a = AnalysisService.analyze(archive, client, tmp_path, settings.clustering)
+    topics = ResourceRepository.load_topics(settings.paths.resources_dir).topics
     # media-only and emoji-only posts aren't embedded
     assert "1700000000000000005" not in a.embedded_ids and "1700000000000000006" not in a.embedded_ids
     assert a.n == 7 and a.embeddings.shape == (7, 384) and a.tree.shape == (6, 4)
@@ -77,8 +80,17 @@ def test_end_to_end_offline(archive: Archive, tmp_path: Path, settings: Settings
     assert merged.group_ids == [0, 1]
     assert set(merged.primary_rows) == {1}
 
-    eras = InsightsService.eras(archive.posts, primary, min_posts=1)
+    eras = InsightsService.eras(
+        archive.posts, primary, settings.insights.model_copy(update={"era_min_posts": 1, "era_min_quarters": 1})
+    )
     assert eras and all(e.category in view.group_ids for e in eras)
+
+    lines = TopicNamingService.line_vectors(client, topics, tmp_path)
+    named = AnalysisService.category_view(
+        a, 3, lexicon, top, tau, delta, topic_vectors=TopicNamingService.topic_vectors(lines, topics)
+    )
+    assert sorted(named.topics) == named.group_ids and all(0 <= t < len(topics) for t in named.topics.values())
+    assert view.topics == {}
 
     brand = AnalysisService.brand_scores(a, client, "rust compilers and code")
     assert brand.alignment.shape == (7,) and brand.percentile.max() == 100.0

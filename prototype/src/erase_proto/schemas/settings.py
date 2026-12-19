@@ -68,6 +68,9 @@ class InsightsSettings(SettingsGroup):
     """Eras and vocabulary drift."""
 
     era_min_posts: Annotated[int, Field(ge=1, description="Quarters with fewer posts are skipped. From defaults.json")]
+    era_min_share: Annotated[float, Field(gt=0, le=1, description="Share a quarter's lead category needs")]
+    era_max_gap: Annotated[int, Field(ge=0, description="Non-qualifying quarters an era may bridge")]
+    era_min_quarters: Annotated[int, Field(ge=1, description="Calendar quarters an era must span")]
     drift_top_n: Annotated[int, Field(ge=1, description="Rising and falling terms reported")] = 20
     drift_min_count: Annotated[int, Field(ge=1, description="Minimum occurrences overall for a drift term")] = 3
 

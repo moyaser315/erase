@@ -25,10 +25,12 @@ from erase_proto.errors import ErrorCode
 from erase_proto.repositories.export_repository import ExportRepository
 from erase_proto.repositories.project_repository import ProjectRepository
 from erase_proto.repositories.resource_repository import ResourceRepository
+from erase_proto.schemas.analysis import AnyFloatMatrix, IntVector
 from erase_proto.schemas.archive import Archive
 from erase_proto.schemas.browse import PostFilter
 from erase_proto.schemas.categories import Category, NamedGroup, PostLabel, Taxonomy
 from erase_proto.schemas.review import ReviewState
+from erase_proto.schemas.settings import InsightsSettings
 from erase_proto.services.analysis_service import AnalysisService
 from erase_proto.services.archive_service import ArchiveService
 from erase_proto.services.browse_service import BrowseService
@@ -42,6 +44,7 @@ from erase_proto.services.scoring_service import ScoringService
 from erase_proto.services.story_service import StoryService
 from erase_proto.services.taxonomy_service import TaxonomyService
 from erase_proto.services.text_service import TextService
+from erase_proto.services.topic_naming_service import TopicNamingService
 
 KS = (5, 12, 20)
 K_MAIN = 12
@@ -188,7 +191,9 @@ def fixed_state(archive: Archive, clusters: dict[str, int]) -> ReviewState:
     )
 
 
-def write_app_goldens(archive: Archive, out: Path, era_min_posts: int, write: Callable[[str, object], None]) -> None:
+def write_app_goldens(
+    archive: Archive, out: Path, insights: InsightsSettings, write: Callable[[str, object], None]
+) -> None:
     """Project v2, browse, story and review outputs for a fixed state. Needs categories-k12.json, not the model."""
     clusters: dict[str, int] = json.loads((out / "categories-k12.json").read_text(encoding="utf-8"))
     project = out / "project_v2.json"
@@ -220,7 +225,7 @@ def write_app_goldens(archive: Archive, out: Path, era_min_posts: int, write: Ca
         },
     )
 
-    eras = InsightsService.eras(posts, topic_ids, era_min_posts)
+    eras = InsightsService.eras(posts, topic_ids, insights)
     rising, faded = StoryService.trends(posts, topic_ids)
     write(
         "story.json",
@@ -266,6 +271,27 @@ def write_app_goldens(archive: Archive, out: Path, era_min_posts: int, write: Ca
     cats = {pid: [clusters[pid]] for pid in ids}
     cluster_decisions = ReviewService.decide(ids, cats, state)
     write("review-clusters.json", {"decisions": cluster_decisions})
+
+
+def write_topic_goldens(
+    raw: AnyFloatMatrix,
+    rows_by_k: dict[int, IntVector],
+    client: EmbeddingClient,
+    cache_dir: Path,
+    settings: Settings,
+    out: Path,
+    write: Callable[[str, object], None],
+) -> None:
+    """Raw topic line vectors, and the topic id of every category at each k (contracts: built-in topic names)."""
+    topics = ResourceRepository.load_topics(settings.paths.resources_dir).topics
+    lines = TopicNamingService.line_vectors(client, topics, cache_dir)
+    ExportRepository.write_bytes(
+        out / "topic_embeddings.f32", np.ascontiguousarray(lines, dtype="<f4").tobytes(), overwrite=True
+    )
+    vectors = TopicNamingService.topic_vectors(lines, topics)
+    for k, rows in rows_by_k.items():
+        named = TopicNamingService.category_topics(raw, rows, vectors)
+        write(f"topics-k{k}.json", {str(c): topics[t].id for c, t in named.items()})
 
 
 def embedding_client(settings: Settings, offline: bool) -> EmbeddingClient:
@@ -348,7 +374,7 @@ def main() -> int:
         )
         return 0
     if args.app_only:
-        write_app_goldens(archive, out, settings.insights.era_min_posts, write)
+        write_app_goldens(archive, out, settings.insights, write)
         print(f"Wrote the app golden files for {len(archive.posts)} posts to {out}")
         return 0
     client = embedding_client(settings, args.offline)
@@ -370,6 +396,7 @@ def main() -> int:
         rows_by_k[k] = rows
         write(f"categories-k{k}.json", ClusteringService.assign_all(post_ids, a.embedded_ids, rows.tolist()))
 
+    write_topic_goldens(a.embeddings, rows_by_k, client, Path(args.cache_dir), settings, out, write)
     rows = rows_by_k[K_MAIN]
     texts = [p.clean_text for p in a.embedded_posts()]
     labels = LabelService.label_categories(
@@ -383,7 +410,7 @@ def main() -> int:
 
     by_row = dict(zip(a.embedded_ids, ScoringService.primary(scores), strict=True))
     primary = {pid: by_row.get(pid, -1) for pid in post_ids}
-    write(f"eras-k{K_MAIN}.json", InsightsService.eras(archive.posts, primary, settings.insights.era_min_posts))
+    write(f"eras-k{K_MAIN}.json", InsightsService.eras(archive.posts, primary, settings.insights))
 
     selected = [pid for pid in post_ids if primary[pid] == 1]
     write("selection-example.json", ExportService.selection(archive, selected, generated_at=created_at))
@@ -415,7 +442,7 @@ def main() -> int:
             "created_at": created_at,
         },
     )
-    write_app_goldens(archive, out, settings.insights.era_min_posts, write)
+    write_app_goldens(archive, out, settings.insights, write)
     print(f"Wrote golden files for {len(archive.posts)} posts ({a.n} embedded) to {out}")
     return 0
 

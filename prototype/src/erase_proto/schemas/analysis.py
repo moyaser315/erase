@@ -88,6 +88,9 @@ class CategoryView(BaseModel):
     labels: Annotated[dict[int, list[str]], Field(description="Top terms per category")]
     scores: Annotated[list[PostScores], Field(description="Scores per embedded row, after rejections")]
     primary_rows: Annotated[list[int], Field(description="Primary category per embedded row, -1 when none")]
+    topics: Annotated[
+        dict[int, int], Field(description="Built-in topic index per category after merges; empty without topics")
+    ] = {}
 
     def sizes(self) -> dict[int, int]:
         out = dict.fromkeys(self.group_ids, 0)

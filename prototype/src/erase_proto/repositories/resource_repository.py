@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from erase_proto.errors import AppError, ErrorCode
-from erase_proto.schemas.resources import NoTopicWords, SharedDefaults, WordLists
+from erase_proto.schemas.resources import BuiltinTopics, NoTopicWords, SharedDefaults, WordLists
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +41,16 @@ class ResourceRepository:
             return NoTopicWords.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
         except ValidationError:
             logger.exception(f"Invalid no-topic.json in {resources_dir}")
+            raise AppError(ErrorCode.RESOURCES_NOT_FOUND) from None
+
+    @staticmethod
+    def load_topics(resources_dir: Path) -> BuiltinTopics:
+        """The built-in topics from topics.json."""
+        raw = _read_json(resources_dir / "topics.json")
+        try:
+            return BuiltinTopics.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
+        except ValidationError:
+            logger.exception(f"Invalid topics.json in {resources_dir}")
             raise AppError(ErrorCode.RESOURCES_NOT_FOUND) from None
 
 

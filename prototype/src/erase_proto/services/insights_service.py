@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 from erase_proto.enums.post import LangClass
 from erase_proto.schemas.archive import Post
 from erase_proto.schemas.insights import CategoryShare, DriftTerm, Era, LanguageMix, Rhythm, VocabularyDrift
+from erase_proto.schemas.settings import InsightsSettings
 from erase_proto.schemas.text import Lexicon
 from erase_proto.services.text_service import TextService
 
@@ -19,32 +20,48 @@ class InsightsService:
         return f"{dt.year}Q{(dt.month - 1) // 3 + 1}"
 
     @staticmethod
-    def eras(posts: Sequence[Post], primary: Mapping[str, int], min_posts: int) -> list[Era]:
-        """Quarters by dominant primary category, merged when neighbors share it.
+    def eras(posts: Sequence[Post], primary: Mapping[str, int], settings: InsightsSettings) -> list[Era]:
+        """Runs of quarters led clearly by one category (contracts section 7).
 
-        Quarters with fewer than min_posts categorized posts are skipped (they neither count nor break an era).
-        The dominant category has the most posts, ties to the lower id. share = its posts / all the era's posts.
+        A quarter qualifies with enough posts and a lead above the share; a run bridges a few other quarters and
+        must span a few calendar quarters. Categories below 0 are not counted.
         """
-        by_q: dict[str, Counter[int]] = {}
+        by_q: dict[int, Counter[int]] = {}
         for p in posts:
             cat = primary.get(p.id, -1)
-            if cat < 0:
-                continue
-            by_q.setdefault(InsightsService.quarter(p.created_at), Counter())[cat] += 1
-        merged: list[tuple[str, str, int, Counter[int]]] = []
-        for q in sorted(by_q, key=_quarter_key):
-            counts = by_q[q]
-            if sum(counts.values()) < min_posts:
-                continue
-            dominant = min(counts, key=lambda c: (-counts[c], c))
-            if merged and merged[-1][2] == dominant:
-                start, _, cat, total = merged[-1]
-                merged[-1] = (start, q, cat, total + counts)
-            else:
-                merged.append((q, q, dominant, Counter(counts)))
+            if cat >= 0:
+                by_q.setdefault(_quarter_index(InsightsService.quarter(p.created_at)), Counter())[cat] += 1
+        if not by_q:
+            return []
+        runs: list[tuple[int, int, int]] = []
+        run: tuple[int, int, int] | None = None
+        gap = 0
+        for q in range(min(by_q), max(by_q) + 1):
+            counts = by_q.get(q, Counter())
+            total = sum(counts.values())
+            lead = min(counts, key=lambda c: (-counts[c], c)) if counts else -1
+            if total >= settings.era_min_posts and counts[lead] / total >= settings.era_min_share:
+                if run is not None and run[2] != lead:
+                    runs.append(run)
+                    run = None
+                run = (q, q, lead) if run is None else (run[0], q, lead)
+                gap = 0
+            elif run is not None:
+                gap += 1
+                if gap > settings.era_max_gap:
+                    runs.append(run)
+                    run = None
+        if run is not None:
+            runs.append(run)
         return [
-            Era(start=start, end=end, category=cat, share=round(counts[cat] / sum(counts.values()), 6))
-            for start, end, cat, counts in merged
+            Era(
+                start=_quarter_label(start),
+                end=_quarter_label(end),
+                category=cat,
+                share=_era_share(by_q, start, end, cat),
+            )
+            for start, end, cat in runs
+            if end - start + 1 >= settings.era_min_quarters
         ]
 
     @staticmethod
@@ -130,3 +147,17 @@ def _dt(iso: str) -> datetime:
 
 def _quarter_key(q: str) -> tuple[int, int]:
     return int(q[:4]), int(q[5:])
+
+
+def _quarter_index(q: str) -> int:
+    year, number = _quarter_key(q)
+    return year * 4 + number - 1
+
+
+def _quarter_label(index: int) -> str:
+    return f"{index // 4}Q{index % 4 + 1}"
+
+
+def _era_share(by_q: Mapping[int, Counter[int]], start: int, end: int, cat: int) -> float:
+    within = [by_q[q] for q in range(start, end + 1) if q in by_q]
+    return round(sum(c[cat] for c in within) / sum(sum(c.values()) for c in within), 6)
