@@ -1,4 +1,4 @@
-"""Eras screen: posting eras, language mix, rhythm, vocabulary drift, likes vs posts."""
+"""Eras screen: the posting eras as a timeline and as chapters, the topic mix over time, likes vs posts."""
 
 from collections import Counter
 from datetime import date
@@ -8,86 +8,147 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from erase_proto.enums.browse import LensSource
 from erase_proto.schemas.analysis import Analysis, CategoryView
+from erase_proto.schemas.browse import CategoryLens
+from erase_proto.schemas.insights import Era
 from erase_proto.services.analysis_service import AnalysisService
 from erase_proto.services.insights_service import InsightsService
+from erase_proto.services.story_service import StoryService
 from erase_proto.ui import resources, session
-from erase_proto.ui.components import category_name, md
+from erase_proto.ui.cards import CSS, CardInfo, chapter, tweet_card
+from erase_proto.ui.components import category_name, lens, lens_colors, owner
+
+MAX_CHAPTERS = 12
 
 
 def render() -> None:
     a = session.need_analysis()
-    view = session.current_view()
-    if a is None or view is None:
+    lz = lens()
+    if a is None or lz is None:
         return
-    insights = resources.settings().insights
     st.header("Eras")
-    primary = AnalysisService.primary_by_id(a, view)
-    posts = a.archive.posts
-    era_list = InsightsService.eras(posts, primary, insights.era_min_posts)
-    if era_list:
-        df = pd.DataFrame(
-            [
-                {
-                    "era": category_name(e.category, view),
-                    "start": _q_to_date(e.start),
-                    "end": _q_to_date(e.end, end=True),
-                    "share": e.share,
-                    "range": f"{e.start}–{e.end}",
-                }
-                for e in era_list
-            ]
-        )
-        fig = px.timeline(
-            df, x_start="start", x_end="end", y="era", color="era", hover_data=["range", "share"], title="Posting eras"
-        )
-        st.plotly_chart(fig)
-    else:
+    source = "AI categories" if lz.source == LensSource.AI else "embedding clusters"
+    st.caption(
+        f"An era is a run of quarters where one topic led your posts ({source}; posts with no real topic are left "
+        "out)."
+    )
+    topic_ids = lz.topic_ids()
+    eras = InsightsService.eras(a.archive.posts, topic_ids, resources.settings().insights.era_min_posts)
+    if not eras:
         st.info("Not enough posts per quarter to find eras.")
+        return
+    colors = lens_colors(lz)
+    _timeline(eras, lz, colors)
+    _chapters(a, eras, lz, colors, topic_ids)
+    _topic_mix(a, lz, colors, topic_ids)
+    view = session.current_view()
+    if view is not None:
+        with st.expander("Likes vs posts (embedding clusters)"):
+            _likes_vs_posts(a, view)
 
-    qcounts = Counter((InsightsService.quarter(p.created_at), primary[p.id]) for p in posts if primary[p.id] >= 0)
-    if qcounts:
-        df = pd.DataFrame(
-            [{"quarter": q, "category": category_name(c, view), "posts": n} for (q, c), n in qcounts.items()]
-        )
-        df = df.sort_values("quarter")
-        st.plotly_chart(
-            px.bar(df, x="quarter", y="posts", color="category", title="Posts per quarter by primary category")
-        )
 
-    mix = InsightsService.language_mix(posts)
+def _timeline(eras: list[Era], lz: CategoryLens, colors: dict[int, str]) -> None:
+    order = list(dict.fromkeys(e.category for e in eras))
     df = pd.DataFrame(
-        [{"quarter": m.quarter, "language": k.value, "posts": v} for m in mix for k, v in m.counts.items()]
+        [
+            {
+                "era": lz.names[e.category],
+                "start": _q_to_date(e.start),
+                "end": _q_to_date(e.end, end=True),
+                "when": f"{e.start} – {e.end}",
+                "share": f"{e.share:.0%}",
+            }
+            for e in eras
+        ]
     )
-    st.plotly_chart(px.bar(df, x="quarter", y="posts", color="language", title="Language mix per quarter"))
+    fig = px.timeline(
+        df,
+        x_start="start",
+        x_end="end",
+        y="era",
+        color="era",
+        color_discrete_map={lz.names[c]: colors[c] for c in order},
+        category_orders={"era": [lz.names[c] for c in order]},
+        hover_data={"when": True, "share": True, "start": False, "end": False, "era": False},
+    )
+    fig.update_traces(marker_line_width=0, opacity=0.95)
+    fig.update_layout(
+        title="Your eras",
+        showlegend=False,
+        height=max(260, 46 * len(order) + 90),
+        margin={"t": 50, "l": 0, "r": 0, "b": 0},
+        yaxis_title=None,
+        xaxis_title=None,
+        bargap=0.35,
+    )
+    st.plotly_chart(fig)
 
-    rh = InsightsService.rhythm(posts)
-    c1, c2 = st.columns(2)
-    c1.plotly_chart(px.bar(x=list(range(24)), y=rh.by_hour, labels={"x": "hour (UTC)", "y": "posts"}, title="By hour"))
-    c2.plotly_chart(
-        px.bar(
-            x=["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-            y=rh.by_weekday,
-            labels={"x": "", "y": "posts"},
-            title="By weekday",
+
+def _chapters(
+    a: Analysis, eras: list[Era], lz: CategoryLens, colors: dict[int, str], topic_ids: dict[str, int]
+) -> None:
+    shown = eras
+    if len(shown) > MAX_CHAPTERS:
+        longest = sorted(eras, key=lambda e: (-_quarters(e), e.start))[:MAX_CHAPTERS]
+        shown = sorted(longest, key=lambda e: e.start)
+    st.subheader("Your story in chapters")
+    if len(shown) < len(eras):
+        st.caption(f"The {len(shown)} longest of {len(eras)} eras, each with its most liked post.")
+    else:
+        st.caption("Each era with its most liked post. Click a post to open it on X.")
+    who = owner()
+    parts = []
+    for n, e in enumerate(shown, start=1):
+        top = StoryService.era_top_post(a.archive.posts, topic_ids, e)
+        card = tweet_card(top, who, CardInfo()) if top is not None else ""
+        q = _quarters(e)
+        parts.append(
+            chapter(
+                n,
+                lz.names[e.category],
+                f"{e.start} – {e.end}",
+                f"{q} quarter{'s' if q > 1 else ''} · {e.share:.0%} of posts",
+                colors[e.category],
+                card,
+            )
         )
-    )
-    st.metric(
-        "Longest daily streak", f"{rh.longest_streak_days} days", help=f"starting {md(str(rh.longest_streak_start))}"
-    )
+    st.html(CSS + '<div class="ers-grid">' + "".join(parts) + "</div>")
 
-    drift = InsightsService.vocabulary_drift(posts, resources.lexicon(), insights.drift_top_n, insights.drift_min_count)
-    st.subheader(f"Vocabulary drift: {drift.first_year} → {drift.last_year}")
-    c1, c2 = st.columns(2)
-    c1.caption("Rising")
-    c1.dataframe(pd.DataFrame([t.model_dump() for t in drift.rising]), hide_index=True)
-    c2.caption("Falling")
-    c2.dataframe(pd.DataFrame([t.model_dump() for t in drift.falling]), hide_index=True)
-    _likes_vs_posts(a, view)
+
+def _topic_mix(a: Analysis, lz: CategoryLens, colors: dict[int, str], topic_ids: dict[str, int]) -> None:
+    counts = Counter((InsightsService.quarter(p.created_at), topic_ids[p.id]) for p in a.archive.posts)
+    rows = [{"quarter": q, "topic": lz.names[c], "posts": n} for (q, c), n in counts.items() if c >= 0]
+    if not rows:
+        return
+    df = pd.DataFrame(rows)
+    quarters = sorted(df["quarter"].unique(), key=lambda q: (int(q[:4]), int(q[5:])))
+    topics = [lz.names[c] for c in lz.names if c >= 0 and lz.names[c] in set(df["topic"])]
+    full = pd.MultiIndex.from_product([quarters, topics], names=["quarter", "topic"])
+    df = df.set_index(["quarter", "topic"]).reindex(full, fill_value=0).reset_index()
+    fig = px.area(
+        df,
+        x="quarter",
+        y="posts",
+        color="topic",
+        groupnorm="percent",
+        line_shape="spline",
+        color_discrete_map={lz.names[c]: colors[c] for c in lz.names},
+        category_orders={"quarter": quarters, "topic": topics},
+    )
+    fig.update_traces(line_width=0.5)
+    fig.update_layout(
+        title="Topic mix over time (share of each quarter's posts)",
+        height=440,
+        margin={"t": 50, "l": 0, "r": 0, "b": 0},
+        yaxis_title="% of posts",
+        xaxis_title=None,
+        legend_title=None,
+    )
+    st.plotly_chart(fig)
 
 
 def _likes_vs_posts(a: Analysis, view: CategoryView) -> None:
-    st.subheader("Likes vs posts")
     if st.button("Compare with my likes (embeds liked posts)"):
         with st.spinner("Embedding likes"):
             cats = AnalysisService.like_categories(
@@ -111,6 +172,10 @@ def _likes_vs_posts(a: Analysis, view: CategoryView) -> None:
         )
         fig.update_layout(barmode="group", title="Share of posts vs share of likes per category")
         st.plotly_chart(fig)
+
+
+def _quarters(e: Era) -> int:
+    return (int(e.end[:4]) - int(e.start[:4])) * 4 + int(e.end[5:]) - int(e.start[5:]) + 1
 
 
 def _q_to_date(q: str, end: bool = False) -> date:
