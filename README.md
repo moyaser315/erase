@@ -2,56 +2,93 @@
 
 > **Find your eras. Erase the rest.**
 
-`erase` reads your X (Twitter) archive, discovers what you actually post about, shows you your posting *eras*, and helps you remove the posts that no longer fit who you are now. Everything runs on your machine. Your archive is never uploaded anywhere.
+`erase` is a desktop app for Mac, Windows and Linux. It reads your X (Twitter) archive, shows what you have posted about over the years, and helps you clean up the posts that no longer fit who you are now. Everything runs on your computer.
 
-> **Status:** early development. Nothing is released yet.
+> **Status:** early development. The first public release is not out yet.
 
-## Why
+<!-- TODO(lead): pick final screenshots from packages/ui/e2e/screenshots/{story,topics,review,cleanup,share-card}/ -->
 
-People change: uni shitposts, phases, old hot takes. Existing deletion tools filter by keyword or date, so they can't tell a tech post from a meme that mentions "code". `erase` discovers your real topics from your own posts, with no preset categories. You decide which topics to keep, and it exports or deletes exactly the posts you chose.
+## What it does
 
-## Principles
+- **Your story.** A short summary of your account: your busiest years, how your tone and language mix changed, the words you stopped using and the ones you started using. Press **Share my story** to save a picture card (My eras, Top topics, My hours, Then vs now) for X or Instagram. It has counts and topic names only, never your posts.
+- **Find your eras.** See how your topics changed over time, for example "Uni shitposter (2021–23) → Builder (2024–)".
+- **AI topics.** erase discovers what you really post about from your own posts, with no preset categories. Topics get plain-language names from an AI model of your choice.
+- **Browse.** Scroll through your posts by topic, year or search. Posts open on X when you want the original.
+- **Topics.** Keep or remove whole topics, rename, merge or hide them, and open a topic to see its posts.
+- **Review.** Go through the borderline posts one at a time with the arrow keys, and undo any choice.
+- **Clean up.** See what stays and what goes, preview your cleaned-up account, and export.
+- **Export.** Save the posts you keep (or the posts you remove) as files, and keep a backup before anything is deleted.
+- **Delete.** Remove the posts you chose through X's API with your own developer app, or through a browser window that you sign in to yourself (free, but against X's terms: your account can be limited). Both show a preview first, and nothing is deleted until you type a confirmation.
+- **English, Arabic and Arabizi.** All three work everywhere, and Arabic posts are shown right to left.
 
-- **Local only.** Your archive and API tokens never leave your machine, and there's no telemetry. The only network calls are a one-time model download and, if you choose native deletion, calls to X's API.
-- **Your account only.** `erase` works on your own archive. It never analyzes other people's accounts.
-- **Multilingual from day one.** English, Arabic and Arabizi are first-class.
-- **Honest insights.** Descriptive stats about what and how you post, with no personality diagnoses.
-- **Nothing irreversible by surprise.** Dry runs, automatic backups and typed confirmations.
+<!-- screenshot: topics screen -->
+<!-- screenshot: delete preview screen -->
 
-## Features
+## Privacy
 
-### Discover
-- **Topic discovery without presets:** embeddings and clustering find the categories in your posts.
-- **Ranked, auto-labeled categories:** sorted by size and named from their most distinctive words. A small LLM can optionally give them human names.
-- **Multi-label:** every post gets a ranked list of categories. Reject a category and its posts fall back to their next-best one.
-- **Granularity slider:** from 5 broad categories to 40 fine ones.
+- **Your archive stays on your computer.** erase never uploads it and has no telemetry or account.
+- **Your passwords stay with you.** API keys and tokens are saved in your system keychain. erase never asks for your X password, and in browser mode you sign in yourself.
+- **Your account only.** erase works on your own archive, not on other people's accounts.
 
-### Clean
-- **Review:** merge, rename and reject categories, and mark whole categories as keep or delete.
-- **Swipe mode ("Would you post this today?"):** keep or delete borderline posts one at a time.
-- **Brand alignment score:** describe the account you want ("tech + faith") and every post is scored against it.
-- **Recruiter view:** the first 50 posts someone sees on your profile after the cleanup.
+The only network calls erase makes:
 
-### Delete
-Three routes, cheapest first:
-1. **Manual:** a list of links to open and delete yourself.
-2. **Third-party tool:** export a filtered archive containing only the posts to delete, for tools that delete everything in an uploaded archive. Compatibility is still to be verified.
-3. **Native:** delete through X's API with your own developer app, from the desktop app. It deletes exact IDs at any age, shows the cost and time up front, and runs a resumable queue that respects rate limits.
+| What | Why |
+| --- | --- |
+| Hugging Face | One-time download of the small language model used to group your posts by meaning. |
+| Your AI provider | Only if you turn on AI topic names. By default this is Ollama on your own computer, so nothing leaves it. If you pick a cloud provider, short excerpts of your posts are sent to that provider, and erase tells you before it does. |
+| `api.x.com` | Only if you choose to delete through the X API. |
+| `x.com` | Only if you choose to delete through the browser window. |
+| Playwright's Chromium download | Only when you press Install for the browser method. |
 
-### Eras (insights)
-- **Eras timeline:** your topics over time, such as "Uni shitposter (2021–23) → Builder (2024–)".
-- **Sentiment over time.**
-- **Tone profile:** humor, complaints, opinions, sharing and questions.
-- **Vocabulary drift:** words you stopped using and words you started using.
-- **Language mix over time:** Arabic, English and Arabizi.
-- **Likes vs posts:** what you like compared with what you post.
-- **What worked:** engagement by era and category.
-- **Posting rhythm:** hours, days and streaks.
-- **Shareable card:** built only from aggregates, so no post text leaks.
+## Guides
 
-### Second life
-- **Blog export:** kept threads exported as Markdown for a blog or portfolio.
-- **Profile suggestions:** a pinned post and bio drawn from your strongest category.
+- [Getting started](docs/getting-started.md)
+- [How to request your X archive](docs/x-archive.md)
+- [AI topics: Ollama or a cloud key](docs/ai-topics.md)
+- [Cleaning up: export, X API or browser](docs/cleaning-up.md)
+- [Create your own X developer app](docs/x-developer-app.md)
+- [Privacy](docs/privacy.md)
+- [Questions and problems](docs/faq.md)
+
+## Install
+
+1. Open the [Releases page](https://github.com/moyaser315/erase/releases) and download the file for your system: `.dmg` (Mac), `.msi` (Windows), `.AppImage` or `.deb` (Linux).
+2. Open it and follow the usual steps for your system.
+
+**Mac, until the app is signed:** if macOS says it can't verify the app, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to erase. You only need to do this once.
+
+**Windows:** if SmartScreen warns you, click **More info → Run anyway**.
+
+## Quick start
+
+1. [Request your X archive](docs/x-archive.md) and wait for X's email (usually 1 to 3 days).
+2. Open erase and drag the downloaded `.zip` onto the window.
+3. Look at your eras and topics. Nothing is changed or deleted at this point.
+4. Choose what to keep and what to remove.
+5. Export a backup, then delete. To delete through the X API you first need [your own X developer app](docs/x-developer-app.md). The browser method needs no developer app.
+
+## AI: Ollama or a cloud provider
+
+erase uses an AI model to name your topics and label posts.
+
+- **Ollama (recommended, private).** [Ollama](https://ollama.com) runs models on your own computer. Install it, and erase detects it and can help you download a model. Nothing leaves your machine.
+- **Cloud provider.** You can use OpenAI, Anthropic, OpenRouter, Groq or DeepSeek with your own API key. It is usually faster, but short excerpts of your posts go to that company, and it can cost money. erase shows an estimate before it starts.
+- **Skip AI.** erase still finds topics and names them from your most distinctive words.
+
+## For developers
+
+Requirements: Node 22+, pnpm, and Rust (the desktop shell is generated by Tauri; the app itself is TypeScript). Python 3.13 and [uv](https://docs.astral.sh/uv/) are only needed for the prototype.
+
+```bash
+pnpm install
+pnpm dev:desktop          # run the desktop app
+pnpm dev:ui               # run the interface in a browser with sample data
+pnpm -r typecheck         # type checks
+pnpm test                 # tests (add `pnpm test:ui` for interface tests)
+pnpm build:desktop        # build installers
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to get involved and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## License
 
