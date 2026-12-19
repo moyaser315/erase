@@ -1,5 +1,5 @@
 import { filterPosts } from "@erase/core";
-import { Sparkles } from "lucide-react";
+import { Tags } from "lucide-react";
 import { useDeferredValue, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Badge, EmptyState } from "../../components/index.ts";
 import { useApp } from "../../state/services.tsx";
@@ -74,7 +74,7 @@ export function TopicsScreen() {
             <p className="mt-1 max-w-2xl text-fg-muted">{strings.subtitle}</p>
           </div>
           <Badge className="gap-1.5 px-3 py-1" data-testid="topic-source">
-            <Sparkles className="size-3.5" aria-hidden />
+            <Tags className="size-3.5" aria-hidden />
             {model.source === "ai" ? strings.aiBadge : strings.basicBadge}
           </Badge>
         </div>

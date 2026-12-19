@@ -1,4 +1,4 @@
-import { Loader2, Sparkles } from "lucide-react";
+import { Eraser, Loader2 } from "lucide-react";
 import { useMemo } from "react";
 import { NavLink } from "react-router-dom";
 import { Button, EmptyState } from "../../components/index.ts";
@@ -54,7 +54,7 @@ export function CleanupScreen() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 p-6 pb-16 md:p-8" data-testid="area-cleanup">
       <header>
         <h1 className="flex items-center gap-2 text-3xl font-extrabold">
-          <Sparkles className="size-7 text-accent" aria-hidden />
+          <Eraser className="size-7 text-accent" aria-hidden />
           {strings.title}
         </h1>
         <p className="mt-2 max-w-2xl text-fg-muted">{strings.intro}</p>

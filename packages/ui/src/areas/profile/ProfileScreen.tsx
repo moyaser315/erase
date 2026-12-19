@@ -1,4 +1,4 @@
-import { Lock, Sparkles, UserRound } from "lucide-react";
+import { Cpu, Lock, UserRound } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { buildContext, estimateTokens, renderJson, renderMarkdown, type SectionKey } from "@erase/context";
@@ -195,7 +195,7 @@ export function ProfileScreen() {
       {!hasAiTopics(project) && analysis ? (
         <div className="flex flex-col gap-2" data-testid="profile-ai">
           <p className="flex items-center gap-2 text-sm text-fg-muted">
-            <Sparkles className="size-4 text-accent" aria-hidden /> {strings.aiNote}
+            <Cpu className="size-4 text-accent" aria-hidden /> {strings.aiNote}
           </p>
           <AiSetupBanner />
         </div>

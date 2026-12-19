@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Cpu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, Dialog, DialogContent, Progress } from "../../components/index.ts";
 import { useServices } from "../../state/services.tsx";
@@ -58,7 +58,7 @@ export function AiSetupBanner({ onFinished }: { onFinished?: () => void }) {
         aria-label={t.dialogTitle}
         data-testid="ai-banner"
       >
-        <Sparkles className="size-5 shrink-0 text-accent" aria-hidden />
+        <Cpu className="size-5 shrink-0 text-accent" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold">{text}</div>
           {status.phase === "running" && run.total > 0 && <Progress value={run.done / run.total} label={t.dialogTitle} className="mt-2 max-w-sm" />}

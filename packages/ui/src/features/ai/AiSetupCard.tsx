@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Cpu } from "lucide-react";
 import { useState } from "react";
 import { Badge, Button, Card, CardDescription, CardTitle } from "../../components/index.ts";
 import { useApp, useServices } from "../../state/services.tsx";
@@ -56,7 +56,7 @@ export function AiSetupCard({ variant = "full", onClose, onFinished }: AiSetupCa
     <div className="flex flex-col gap-5">
       <div>
         <div className="flex items-center gap-2 text-xs font-semibold text-fg-muted">
-          <Sparkles className="size-4 text-accent" aria-hidden />
+          <Cpu className="size-4 text-accent" aria-hidden />
           {t.stepOf(STEP_NUMBER[step], t.steps.length)}: {t.steps[STEP_NUMBER[step] - 1]}
         </div>
         <CardTitle className="mt-1 text-2xl">{step === "focus" ? strings.focus.title : step === "service" ? strings.service.title : step === "run" ? strings.run.taskTitle : step === "review" ? strings.consent.title : strings.provider.title}</CardTitle>
