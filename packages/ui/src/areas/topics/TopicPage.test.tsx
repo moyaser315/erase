@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const open = (path: string, project = aiProject()) => mount(project, fakeAnalysis(POSTS, [], []), path);
-const rowIds = async () => (await screen.findAllByTestId("post-row")).map((r) => r.querySelector("[data-post-id]")!.getAttribute("data-post-id"));
+const rowIds = async () => (await screen.findAllByTestId("post-row")).map((r) => r.querySelector("[data-post-id]")?.getAttribute("data-post-id") ?? "");
 const rowOf = (id: string) => screen.getAllByTestId("post-row").find((r) => r.querySelector(`[data-post-id="${id}"]`))!;
 
 describe("topic page", () => {
