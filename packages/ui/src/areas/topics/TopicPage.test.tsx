@@ -20,13 +20,12 @@ describe("topic page", () => {
   it("shows the numbers of the topic", () => {
     open("/topics/0");
     expect(screen.getByTestId("topic-name")).toHaveTextContent("Football");
-    const stats = within(screen.getByTestId("topic-stats"));
-    expect(stats.getByText("3")).toBeInTheDocument(); // posts
-    expect(stats.getByText("Jan 2019")).toBeInTheDocument(); // since
-    expect(stats.getByText("2019")).toBeInTheDocument(); // busiest year
-    expect(stats.getByText("44")).toBeInTheDocument(); // likes 40 + 3 + 1
-    expect(stats.getByText("0")).toBeInTheDocument(); // fits your focus: none of the 3 fit
-    expect(stats.getByText("0 of 3 posts")).toBeInTheDocument();
+    // One line: count and share, the months it spans, the busiest year, likes (40 + 3 + 1), focus fit.
+    const stats = screen.getByTestId("topic-stats").textContent ?? "";
+    expect(stats).toMatch(/^3 posts \(\d+% of all\) · Jan 2019/);
+    expect(stats).toContain("busiest 2019 with 3");
+    expect(stats).toContain("44 likes");
+    expect(stats).toContain("0 of 3 fit your focus");
   });
 
   it("lists the topic's posts newest first; Arabic posts read right to left", async () => {
@@ -78,11 +77,24 @@ describe("topic page", () => {
     expect(await screen.findByText("No post matches these filters")).toBeInTheDocument();
   });
 
+  it("marks the focused row with D and keeps it with K, for Arabic, Arabizi and mixed posts alike", async () => {
+    const user = userEvent.setup();
+    const { services } = open("/topics/0");
+    for (const id of await rowIds()) {
+      within(rowOf(id)).getByRole("button", { name: "Keep" }).focus();
+      await user.keyboard("d");
+      expect(rowOf(id)).toHaveAttribute("data-decision", "delete");
+      expect(services.app.getState().project!.post_marks[id]).toBe("delete");
+      await user.keyboard("k");
+      expect(rowOf(id)).toHaveAttribute("data-decision", "keep");
+    }
+  });
+
   it("hides the focus filter when the topics have no AI fit data", async () => {
     mount(clusterProject(), CLUSTERS, "/topics/1");
     expect(await rowIds()).toHaveLength(3);
     expect(screen.queryByRole("group", { name: "Fits your focus" })).toBeNull();
-    expect(screen.getByText("Not set")).toBeInTheDocument();
+    expect(screen.getByTestId("topic-stats")).not.toHaveTextContent("fit your focus");
   });
 
   it("deletes the whole topic, a single post can be kept, and both undo", async () => {

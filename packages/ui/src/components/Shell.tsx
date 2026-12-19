@@ -117,7 +117,7 @@ export function Shell() {
             <Outlet />
           </main>
           {taskList.length > 0 ? (
-            <div className="flex flex-col gap-2 border-t border-line bg-surface p-3" data-testid="task-tray">
+            <div className="flex flex-col divide-y divide-line border-t border-line bg-surface" data-testid="task-tray">
               {taskList.map((task) => (
                 <BackgroundTask key={task.id} task={task} />
               ))}

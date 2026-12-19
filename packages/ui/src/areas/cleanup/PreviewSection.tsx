@@ -42,7 +42,7 @@ export function PreviewSection({
       {shown.length === 0 ? (
         <div className="rounded-card border border-line bg-surface p-6 text-center text-fg-muted">{p.empty}</div>
       ) : (
-        <div className="flex max-h-[34rem] flex-col gap-3 overflow-y-auto rounded-card border border-line bg-surface-2 p-3" data-testid="preview-list" tabIndex={0}>
+        <div className="mx-auto flex max-h-[38rem] w-full max-w-[40rem] flex-col divide-y divide-line overflow-y-auto rounded-card border border-line bg-surface" data-testid="preview-list" tabIndex={0}>
           {shown.map((post) => {
             const idx = topicByPost.get(post.id);
             const name = idx !== undefined && idx >= 0 ? plan.csvLabels[idx] : undefined;
@@ -53,6 +53,7 @@ export function PreviewSection({
                 owner={{ username: account.handle, displayName }}
                 sourceId={account.sourceId}
                 category={name ? { name, color: categoryColor(name) } : null}
+                variant="row"
               />
             );
           })}
