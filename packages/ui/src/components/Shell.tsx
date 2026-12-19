@@ -111,7 +111,9 @@ export function Shell() {
           </div>
         </nav>
         <div className="flex min-w-0 flex-1 flex-col">
-          <main id="main" className="min-h-0 flex-1 overflow-auto">
+          {/* `relative` makes this scroller the containing block of absolutely placed children (sr-only inputs, menus),
+              so they scroll and clip with the content instead of stretching the whole window. */}
+          <main id="main" className="relative min-h-0 flex-1 overflow-auto">
             <Outlet />
           </main>
           {taskList.length > 0 ? (

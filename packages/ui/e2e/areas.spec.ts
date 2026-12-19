@@ -39,3 +39,14 @@ test("the sidebar counter and the Clean up summary agree after marking a topic",
   for (const kind of ["post", "reply", "repost"]) total += Number((await page.getByTestId(`kind-${kind}-remove`).innerText()).replace(/,/g, ""));
   expect(total).toBe(shown);
 });
+
+test("only the content scrolls: no screen makes the window taller than the app", async ({ page }) => {
+  await ready(page);
+  for (const area of ["story", "topics", "review", "cleanup", "settings"]) {
+    await page.getByTestId(`nav-${area}`).click();
+    // Scroll the content to the end, where hidden inputs and menus sit, then measure the page itself.
+    await page.locator("main#main").evaluate((main) => main.scrollTo(0, main.scrollHeight));
+    const sizes = await page.evaluate(() => ({ page: document.scrollingElement!.scrollHeight, window: window.innerHeight }));
+    expect(sizes.page, `${area}: the page is taller than the window`).toBeLessThanOrEqual(sizes.window);
+  }
+});
