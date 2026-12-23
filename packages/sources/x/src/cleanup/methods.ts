@@ -37,7 +37,7 @@ export const xApiCleanup: CleanupMethod = {
   name: "X API",
   summary: "Deletes through X's official API with your own developer app. Paid per request by X, within X's published limits.",
   setupSteps: [
-    "Create a developer app on developer.x.com and copy its client id.",
+    "Create a developer app on console.x.com and copy its client id.",
     "Add the callback address shown in erase to the app.",
     "Sign in to X when erase asks you to.",
   ],

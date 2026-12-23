@@ -77,13 +77,13 @@ export const strings = {
     steps: {
       create: {
         title: "Create an app on X",
-        body: "Open the X developer portal, sign in with the account you want to clean up, and create a new app. Any name works.",
-        open: "Open the developer portal",
-        frameTitle: "developer.x.com",
+        body: "Open the X developer console, sign in with the account you want to clean up, and create a new app. Any name works.",
+        open: "Open the developer console",
+        frameTitle: "console.x.com",
         frameLine1: "Dashboard",
         frameLine2: "Apps",
         frameButton: "Create App",
-        frameAlt: "A sketch of the developer portal: the Apps page with a Create App button.",
+        frameAlt: "A sketch of the developer console: the Apps page with a Create App button.",
       },
       permissions: {
         title: "Set what the app may do",
@@ -106,13 +106,13 @@ export const strings = {
       },
       clientId: {
         title: "Paste your Client ID",
-        body: "Open the Keys and tokens tab and copy the OAuth 2.0 Client ID. The Client ID is not a secret. Never paste a Client Secret, an API key or a password here.",
+        body: "Open the Keys and tokens area and copy the OAuth 2.0 Client ID. The Client ID is not a secret. Never paste a Client Secret, an API key or a password here.",
         label: "Client ID",
         placeholder: "Paste the Client ID here",
         invalid: "That does not look like a Client ID. It is a long mix of letters and numbers.",
         frameTitle: "Keys and tokens",
         frameLine: "OAuth 2.0 Client ID and Client Secret",
-        frameAlt: "A sketch of the Keys and tokens tab with the Client ID row highlighted.",
+        frameAlt: "A sketch of the Keys and tokens area with the Client ID row highlighted.",
       },
       signIn: {
         title: "Sign in with X",

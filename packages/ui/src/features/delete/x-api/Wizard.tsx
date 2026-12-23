@@ -12,7 +12,7 @@ import { disconnectX, OwnerMismatch, settingsOf, signInWithX } from "./signin.ts
 
 const w = strings.wizard;
 const STEP_COUNT = 5;
-const PORTAL = "https://developer.x.com/en/portal/dashboard";
+const PORTAL = "https://console.x.com";
 const CONNECTED_APPS = "https://x.com/settings/connected_apps";
 
 type Connected = { username: string; userId: string } | null;
