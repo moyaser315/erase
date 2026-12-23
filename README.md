@@ -6,13 +6,13 @@
 
 > **Status:** early development. The first public release is not out yet.
 
-<!-- TODO(lead): pick final screenshots from packages/ui/e2e/screenshots/{story,topics,review,cleanup,share-card}/ -->
+![Your story: numbers, eras and your main topics](docs/images/story.png)
 
 ## What it does
 
 - **Your story.** A short summary of your account: your busiest years, how your tone and language mix changed, the words you stopped using and the ones you started using. Press **Share my story** to save a picture card (My eras, Top topics, My hours, Then vs now) for X or Instagram. It has counts and topic names only, never your posts.
 - **Find your eras.** See how your topics changed over time, for example "Uni shitposter (2021–23) → Builder (2024–)".
-- **AI topics.** erase discovers what you really post about from your own posts, with no preset categories. Topics get plain-language names from an AI model of your choice.
+- **Topics found for you.** Right away, erase groups your posts and names each group from a built-in list of common topics (in English and Arabic). Set up an AI model of your choice (local Ollama, or a hosted one) and the topics change to fit your own posts, with names that describe them.
 - **Browse.** Scroll through your posts by topic, year or search. Posts open on X when you want the original.
 - **Topics.** Keep or remove whole topics, rename, merge or hide them, and open a topic to see its posts.
 - **Review.** Go through the borderline posts one at a time with the arrow keys, and undo any choice.
@@ -21,8 +21,9 @@
 - **Delete.** Remove the posts you chose through X's API with your own developer app, or through a browser window that you sign in to yourself (free, but against X's terms: your account can be limited). Both show a preview first, and nothing is deleted until you type a confirmation.
 - **English, Arabic and Arabizi.** All three work everywhere, and Arabic posts are shown right to left.
 
-<!-- screenshot: topics screen -->
-<!-- screenshot: delete preview screen -->
+![A topic and its posts, each with Keep and Delete](docs/images/topic.png)
+
+![Clean up: what stays, what goes, and the preview](docs/images/cleanup.png)
 
 ## Privacy
 
