@@ -4,9 +4,10 @@
 //
 // Messages (all carry `reqId`; none collide with `WorkerRequest` / `WorkerResponse`):
 //   worker → main  http { url, method, headers?, body?, timeoutMs? }   httpAbort   cacheGet { keys }   cacheSet { entries }
-//                  embGet { keys }   embSet { entries }
+//                  embGet { keys }   embSet { entries }   nativeEmbed { texts, kind }
 //   main → worker  httpResult { status, headers, body }   httpError { code, message }   cacheResult { entries }   cacheAck
-//                  embResult { entries }   embAck
+//                  embResult { entries }   embAck   nativeEmbedResult { vectors }   nativeEmbedError { code }
+// `nativeEmbed` is cancelled like a request (`httpAbort` with its reqId).
 // The response body is read to the end on the main thread and sent as text (no streaming across the boundary).
 // Cache calls are best effort: a host that doesn't answer in time counts as a cache miss.
 
@@ -23,6 +24,8 @@ import {
   type Origin,
 } from "./net.ts";
 import { EMBEDDING_KEY_PATTERN, type EmbeddingCache } from "./embed/cache.ts";
+import type { EmbedKind } from "./embed/index.ts";
+import type { NativeEmbed } from "./embed/native.ts";
 import type { LabelCache } from "./llm/cache.ts";
 import type { PostLabel } from "./llm/types.ts";
 
@@ -32,7 +35,8 @@ export type HostRequest =
   | { type: "cacheGet"; reqId: number; keys: string[] }
   | { type: "cacheSet"; reqId: number; entries: Array<[string, PostLabel]> }
   | { type: "embGet"; reqId: number; keys: string[] }
-  | { type: "embSet"; reqId: number; entries: Array<[string, Float32Array]> };
+  | { type: "embSet"; reqId: number; entries: Array<[string, Float32Array]> }
+  | { type: "nativeEmbed"; reqId: number; texts: string[]; kind: EmbedKind };
 
 export type HostReply =
   | { type: "httpResult"; reqId: number; status: number; headers: Record<string, string>; body: string }
@@ -40,10 +44,12 @@ export type HostReply =
   | { type: "cacheResult"; reqId: number; entries: Array<[string, PostLabel]> }
   | { type: "cacheAck"; reqId: number }
   | { type: "embResult"; reqId: number; entries: Array<[string, Float32Array]> }
-  | { type: "embAck"; reqId: number };
+  | { type: "embAck"; reqId: number }
+  | { type: "nativeEmbedResult"; reqId: number; vectors: Float32Array }
+  | { type: "nativeEmbedError"; reqId: number; code: string };
 
-const HOST_REPLY_TYPES = new Set(["httpResult", "httpError", "cacheResult", "cacheAck", "embResult", "embAck"]);
-const HOST_REQUEST_TYPES = new Set(["http", "httpAbort", "cacheGet", "cacheSet", "embGet", "embSet"]);
+const HOST_REPLY_TYPES = new Set(["httpResult", "httpError", "cacheResult", "cacheAck", "embResult", "embAck", "nativeEmbedResult", "nativeEmbedError"]);
+const HOST_REQUEST_TYPES = new Set(["http", "httpAbort", "cacheGet", "cacheSet", "embGet", "embSet", "nativeEmbed"]);
 const CACHE_TIMEOUT_MS = 15_000;
 /** The first embedding lookup reads the whole file (tens of MB for a large archive). */
 const EMB_TIMEOUT_MS = 60_000;
@@ -51,6 +57,8 @@ const CACHE_CHUNK = 2000;
 const EMB_GET_CHUNK = 5000;
 const EMB_SET_CHUNK = 1000;
 const MAX_DIM = 4096;
+const MAX_NATIVE_TEXTS = 512;
+const MAX_NATIVE_CHARS = 4_000_000;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -62,6 +70,8 @@ export interface HostClient {
   labelCache: LabelCache;
   /** Embedding cache served by the main thread; every failure is a miss. */
   embeddingCache: EmbeddingCache;
+  /** The helper's native model runtime, through the main thread. Rejects when the host has none or it fails. */
+  nativeEmbed: NativeEmbed;
   /** Feed every incoming worker message; true when it was a host reply (and so is not a request). */
   receive(message: unknown): boolean;
 }
@@ -155,10 +165,17 @@ export function createHostClient(post: (message: HostRequest) => void): HostClie
     },
   };
 
+  const nativeEmbed: NativeEmbed = async (texts, kind, signal) => {
+    const reply = await call((reqId) => ({ type: "nativeEmbed", reqId, texts, kind }), signal);
+    if (reply.type === "nativeEmbedResult") return reply.vectors;
+    throw new CoreError("embed_native_failed", reply.type === "nativeEmbedError" ? reply.code : "unexpected host reply");
+  };
+
   return {
     fetcher,
     labelCache,
     embeddingCache,
+    nativeEmbed,
     receive(message) {
       if (!isObj(message) || typeof message["type"] !== "string" || !HOST_REPLY_TYPES.has(message["type"])) return false;
       const reqId = message["reqId"];
@@ -188,6 +205,8 @@ export interface ServeOptions {
   labelCache?: LabelCache;
   /** The embedding store. Required to serve `embGet` / `embSet`. */
   embeddingCache?: EmbeddingCache;
+  /** The native model runtime (the desktop helper). Without it `nativeEmbed` fails and the worker reads in-page. */
+  nativeEmbed?: NativeEmbed;
   /**
    * Origins `http` messages may reach (or a function returning them, called per request, so a freshly chosen
    * custom base URL can be added). Default: the local and cloud LLM hosts of `net.ts`.
@@ -324,6 +343,33 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
     }
   }
 
+  async function native(reqId: number, m: Obj): Promise<void> {
+    const run = options.nativeEmbed;
+    const texts = m["texts"];
+    const kind = m["kind"];
+    const valid =
+      Array.isArray(texts) &&
+      texts.length > 0 &&
+      texts.length <= MAX_NATIVE_TEXTS &&
+      texts.every((t) => typeof t === "string") &&
+      (texts as string[]).reduce((n, t) => n + t.length, 0) <= MAX_NATIVE_CHARS &&
+      (kind === "passage" || kind === "query");
+    if (run === undefined) return reply({ type: "nativeEmbedError", reqId, code: "embed_native_unavailable" });
+    if (!valid) return reply({ type: "nativeEmbedError", reqId, code: "embed_native_invalid" });
+    const controller = new AbortController();
+    inflight.set(reqId, controller);
+    try {
+      const vectors = await run(texts as string[], kind, controller.signal);
+      reply({ type: "nativeEmbedResult", reqId, vectors });
+    } catch (error) {
+      // Only a code crosses back: a helper message may quote a path.
+      const code = error instanceof CoreError ? error.code : "embed_native_failed";
+      reply({ type: "nativeEmbedError", reqId, code });
+    } finally {
+      inflight.delete(reqId);
+    }
+  }
+
   const listener = (event: { data: unknown }): void => {
     const m = event.data;
     if (!isObj(m) || typeof m["type"] !== "string" || !HOST_REQUEST_TYPES.has(m["type"])) return;
@@ -341,6 +387,9 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
       case "embSet":
         void embeddings(reqId, m);
         break;
+      case "nativeEmbed":
+        void native(reqId, m);
+        break;
       default:
         void cache(reqId, m);
     }
@@ -356,7 +405,7 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
 export function serveWorkerHttp(
   worker: WorkerPort,
   fetcher: Fetcher,
-  options: Omit<ServeOptions, "fetcher" | "labelCache" | "embeddingCache"> = {},
+  options: Omit<ServeOptions, "fetcher" | "labelCache" | "embeddingCache" | "nativeEmbed"> = {},
 ): () => void {
   return serveWorkerHost(worker, { ...options, fetcher });
 }

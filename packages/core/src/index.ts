@@ -22,6 +22,7 @@ export {
   type CachedEmbedderOptions,
   type EmbeddingCache,
 } from "./embed/cache.ts";
+export { fallbackEmbedder, NATIVE_BATCH, NativeEmbedder, type NativeEmbed } from "./embed/native.ts";
 export {
   TransformersEmbedder,
   configureEnvironment,

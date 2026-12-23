@@ -3,6 +3,7 @@ import type { ArchiveInput, ArchiveLimits, SourceId } from "./sources/types.ts";
 import type { DistancePrecision } from "./cluster.ts";
 import type { Embedder } from "./embed/index.ts";
 import { cachedEmbedder, type EmbeddingCache } from "./embed/cache.ts";
+import { fallbackEmbedder, NativeEmbedder, type NativeEmbed } from "./embed/native.ts";
 import type { LoadProgress, ModelEnvironment, TransformersEmbedderOptions } from "./embed/transformers.ts";
 import { CoreError, type CoreErrorCode } from "./errors.ts";
 import {
@@ -67,6 +68,11 @@ import {
  * revision and the host it downloads from stay pinned, and `wasmPaths` must be a path on the app's origin.
  */
 export type EmbedderConfig = Pick<TransformersEmbedderOptions, "dtype" | "device" | "batchSize"> & {
+  /**
+   * `native`: read through the host's native runtime (the desktop helper), and in-page only if that fails.
+   * Default `wasm`: in-page only.
+   */
+  engine?: "wasm" | "native";
   environment?: Pick<
     ModelEnvironment,
     "wasmPaths" | "cacheDir" | "useFSCache" | "useBrowserCache" | "localModelPath" | "allowLocalModels" | "allowRemoteModels"
@@ -115,6 +121,8 @@ export interface WorkerHandlerDeps {
   labelCache?: LabelCache;
   /** The host's embedding store: posts embedded before (or by a run that stopped) are not embedded again. */
   embeddingCache?: EmbeddingCache;
+  /** The host's native model runtime, used when the embedder config asks for `engine: "native"`. */
+  nativeEmbed?: NativeEmbed;
   /** For tests: waits instead of sleeping, and a clock in milliseconds. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   now?: () => number;
@@ -138,6 +146,24 @@ export function createWorkerHandler(deps: WorkerHandlerDeps) {
   const rules = compileTopicRules();
   const labelCache = new LayeredLabelCache(memoryCache, deps.labelCache);
 
+  /**
+   * The embedder for a config, behind the cache. Native and in-page vectors are saved apart (they differ in the
+   * last digits), and the in-page model is only built if the native runtime fails.
+   */
+  function buildEmbedder(config: EmbedderConfig, onLoad: (p: LoadProgress) => void): Embedder {
+    const { engine, ...rest } = config;
+    const cached = (inner: Embedder, name: string): Embedder =>
+      deps.embeddingCache === undefined
+        ? inner
+        : cachedEmbedder(inner, deps.embeddingCache, { namespace: `${inner.modelId}|${rest.dtype ?? "default"}|${name}` });
+    const inPage = (): Embedder => cached(deps.createEmbedder(rest, onLoad), "wasm");
+    if (engine !== "native" || deps.nativeEmbed === undefined) return inPage();
+    if ((rest.dtype ?? "q8") !== "q8") return inPage(); // the helper loads the q8 model only
+    return fallbackEmbedder(cached(new NativeEmbedder(deps.nativeEmbed), "native"), inPage, (error) =>
+      console.warn(`reading posts in-page: the native runtime failed (${error instanceof CoreError ? error.code : "error"})`),
+    );
+  }
+
   return async function handle(raw: unknown, post: (res: WorkerResponse) => void): Promise<void> {
     let msg: WorkerRequest;
     try {
@@ -160,13 +186,7 @@ export function createWorkerHandler(deps: WorkerHandlerDeps) {
           const key = JSON.stringify(config);
           if (!embedder || key !== embedderKey) {
             await embedder?.dispose?.();
-            const raw = deps.createEmbedder(config, (progress) =>
-              post({ id: msg.id, type: "progress", event: { stage: "model", progress } }),
-            );
-            embedder =
-              deps.embeddingCache === undefined
-                ? raw
-                : cachedEmbedder(raw, deps.embeddingCache, { namespace: `${raw.modelId}|${config.dtype ?? "default"}` });
+            embedder = buildEmbedder(config, (progress) => post({ id: msg.id, type: "progress", event: { stage: "model", progress } }));
             embedderKey = key;
           }
           analysis = await analyze(msg.input, {
@@ -356,6 +376,7 @@ function embedderConfig(v: unknown): EmbedderConfig {
     dtype: (x) => typeof x === "string" && DTYPES.has(x),
     device: (x) => typeof x === "string" && DEVICES.has(x),
     batchSize: (x) => isPositiveInt(x) && x <= 1024,
+    engine: (x) => x === "wasm" || x === "native",
     environment: isObj,
   });
   if (config.environment) config.environment = pick(config.environment, "embedder.environment", environmentChecks);

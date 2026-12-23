@@ -24,6 +24,7 @@ export function startAnalysisWorker(sources: SourceRegistry): void {
     fetcher: host.fetcher,
     labelCache: host.labelCache,
     embeddingCache: host.embeddingCache,
+    nativeEmbed: host.nativeEmbed,
   });
   scope.onmessage = (event) => {
     if (host.receive(event.data)) return;
