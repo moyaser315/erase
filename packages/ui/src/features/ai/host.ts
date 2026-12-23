@@ -2,6 +2,7 @@ import {
   CLOUD_LLM_ORIGINS,
   LOCAL_LLM_ORIGINS,
   serveWorkerHost,
+  type EmbeddingCache,
   type LabelCache,
   type Origin,
   type WorkerPort,
@@ -11,6 +12,7 @@ import { accountFile } from "../../platform/paths.ts";
 import type { Platform } from "../../platform/types.ts";
 import type { Services } from "../../state/services.tsx";
 import type { WorkerLike } from "../../worker/bridge.ts";
+import { accountEmbeddingCache } from "../../worker/embedding-cache.ts";
 import { FileLabelCache } from "./label-cache.ts";
 
 /** Set on a worker once something serves its network and label cache, so it happens only once. */
@@ -37,11 +39,13 @@ export interface LlmHostOptions {
   /** The platform's guarded fetcher is made per request with the origins allowed at that moment. */
   platform: Pick<Platform, "fetcher">;
   labelCache: LabelCache;
+  /** Post vectors of the open account, so reopening it doesn't embed every post again. */
+  embeddingCache?: EmbeddingCache;
   /** Extra origins right now (the user's custom base URL). */
   extraOrigins?: () => Iterable<Origin>;
 }
 
-/** Serves the worker's http and label-cache requests from the main thread. Returns stop(). */
+/** Serves the worker's http, label-cache and embedding-cache requests from the main thread. Returns stop(). */
 export function attachLlmHost(worker: WorkerLike, options: LlmHostOptions): () => void {
   const marked = worker as unknown as Record<symbol, unknown>;
   if (marked[HOST_MARK] === true) return () => {};
@@ -50,6 +54,7 @@ export function attachLlmHost(worker: WorkerLike, options: LlmHostOptions): () =
   const stop = serveWorkerHost(portFor(worker), {
     fetcher: (request) => options.platform.fetcher(origins())(request),
     labelCache: options.labelCache,
+    ...(options.embeddingCache === undefined ? {} : { embeddingCache: options.embeddingCache }),
     allowedOrigins: origins,
   });
   return () => {
@@ -94,8 +99,8 @@ function customOrigin(services: Services): Origin[] {
 }
 
 /**
- * Makes sure the core worker can reach the AI provider and the label cache: registers the host once per
- * bridge, and the bridge attaches it to the current worker and to any worker it starts later.
+ * Makes sure the core worker can reach the AI provider and the label and embedding caches: registers the host
+ * once per bridge, and the bridge attaches it to the current worker and to any worker it starts later.
  */
 export function ensureLlmHost(services: Services): void {
   const bridge = services.coreWorker().bridge;
@@ -103,10 +108,12 @@ export function ensureLlmHost(services: Services): void {
   if (marked[HOST_MARK] === true) return;
   marked[HOST_MARK] = true;
   const labelCache = accountLabelCache(services);
+  const embeddingCache = accountEmbeddingCache(services.platform.files, () => services.app.getState().account?.key ?? null);
   bridge.onCreate((worker) =>
     attachLlmHost(worker, {
       platform: services.platform,
       labelCache,
+      embeddingCache,
       extraOrigins: () => customOrigin(services),
     }),
   );

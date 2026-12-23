@@ -1,4 +1,5 @@
 import type { Analysis, AnalyzeRequestOptions, WorkerProgress } from "@erase/core";
+import { ensureLlmHost } from "../features/ai/host.ts";
 import { embedderConfig } from "../worker/clients.ts";
 import type { Services } from "./services.tsx";
 
@@ -16,6 +17,8 @@ export async function runAnalysis(
   const input = await app.getState().storedArchive();
   if (input === null) return null;
   const modelUrl = await platform.modelBaseUrl();
+  // The worker reads and saves post vectors through the host, so reopening the account skips the model.
+  ensureLlmHost(services);
   const project = app.getState().project;
   const taskId = "analysis";
   const controller = new AbortController();
