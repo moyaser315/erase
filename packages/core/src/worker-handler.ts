@@ -2,6 +2,7 @@ import type { SourceRegistry } from "./sources/registry.ts";
 import type { ArchiveInput, ArchiveLimits, SourceId } from "./sources/types.ts";
 import type { DistancePrecision } from "./cluster.ts";
 import type { Embedder } from "./embed/index.ts";
+import { cachedEmbedder, type EmbeddingCache } from "./embed/cache.ts";
 import type { LoadProgress, ModelEnvironment, TransformersEmbedderOptions } from "./embed/transformers.ts";
 import { CoreError, type CoreErrorCode } from "./errors.ts";
 import {
@@ -112,6 +113,8 @@ export interface WorkerHandlerDeps {
   fetcher?: Fetcher;
   /** The host's label store; labels are also kept in memory for the life of the worker. */
   labelCache?: LabelCache;
+  /** The host's embedding store: posts embedded before (or by a run that stopped) are not embedded again. */
+  embeddingCache?: EmbeddingCache;
   /** For tests: waits instead of sleeping, and a clock in milliseconds. */
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   now?: () => number;
@@ -157,9 +160,13 @@ export function createWorkerHandler(deps: WorkerHandlerDeps) {
           const key = JSON.stringify(config);
           if (!embedder || key !== embedderKey) {
             await embedder?.dispose?.();
-            embedder = deps.createEmbedder(config, (progress) =>
+            const raw = deps.createEmbedder(config, (progress) =>
               post({ id: msg.id, type: "progress", event: { stage: "model", progress } }),
             );
+            embedder =
+              deps.embeddingCache === undefined
+                ? raw
+                : cachedEmbedder(raw, deps.embeddingCache, { namespace: `${raw.modelId}|${config.dtype ?? "default"}` });
             embedderKey = key;
           }
           analysis = await analyze(msg.input, {

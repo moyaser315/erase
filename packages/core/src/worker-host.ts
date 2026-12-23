@@ -4,7 +4,9 @@
 //
 // Messages (all carry `reqId`; none collide with `WorkerRequest` / `WorkerResponse`):
 //   worker → main  http { url, method, headers?, body?, timeoutMs? }   httpAbort   cacheGet { keys }   cacheSet { entries }
+//                  embGet { keys }   embSet { entries }
 //   main → worker  httpResult { status, headers, body }   httpError { code, message }   cacheResult { entries }   cacheAck
+//                  embResult { entries }   embAck
 // The response body is read to the end on the main thread and sent as text (no streaming across the boundary).
 // Cache calls are best effort: a host that doesn't answer in time counts as a cache miss.
 
@@ -20,6 +22,7 @@ import {
   type HttpMethod,
   type Origin,
 } from "./net.ts";
+import { EMBEDDING_KEY_PATTERN, type EmbeddingCache } from "./embed/cache.ts";
 import type { LabelCache } from "./llm/cache.ts";
 import type { PostLabel } from "./llm/types.ts";
 
@@ -27,18 +30,27 @@ export type HostRequest =
   | { type: "http"; reqId: number; url: string; method: HttpMethod; headers?: Record<string, string>; body?: string; timeoutMs?: number }
   | { type: "httpAbort"; reqId: number }
   | { type: "cacheGet"; reqId: number; keys: string[] }
-  | { type: "cacheSet"; reqId: number; entries: Array<[string, PostLabel]> };
+  | { type: "cacheSet"; reqId: number; entries: Array<[string, PostLabel]> }
+  | { type: "embGet"; reqId: number; keys: string[] }
+  | { type: "embSet"; reqId: number; entries: Array<[string, Float32Array]> };
 
 export type HostReply =
   | { type: "httpResult"; reqId: number; status: number; headers: Record<string, string>; body: string }
   | { type: "httpError"; reqId: number; code: CoreErrorCode; message: string }
   | { type: "cacheResult"; reqId: number; entries: Array<[string, PostLabel]> }
-  | { type: "cacheAck"; reqId: number };
+  | { type: "cacheAck"; reqId: number }
+  | { type: "embResult"; reqId: number; entries: Array<[string, Float32Array]> }
+  | { type: "embAck"; reqId: number };
 
-const HOST_REPLY_TYPES = new Set(["httpResult", "httpError", "cacheResult", "cacheAck"]);
-const HOST_REQUEST_TYPES = new Set(["http", "httpAbort", "cacheGet", "cacheSet"]);
+const HOST_REPLY_TYPES = new Set(["httpResult", "httpError", "cacheResult", "cacheAck", "embResult", "embAck"]);
+const HOST_REQUEST_TYPES = new Set(["http", "httpAbort", "cacheGet", "cacheSet", "embGet", "embSet"]);
 const CACHE_TIMEOUT_MS = 15_000;
+/** The first embedding lookup reads the whole file (tens of MB for a large archive). */
+const EMB_TIMEOUT_MS = 60_000;
 const CACHE_CHUNK = 2000;
+const EMB_GET_CHUNK = 5000;
+const EMB_SET_CHUNK = 1000;
+const MAX_DIM = 4096;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -48,6 +60,8 @@ export interface HostClient {
   fetcher: Fetcher;
   /** Label cache served by the main thread; every failure is a miss. */
   labelCache: LabelCache;
+  /** Embedding cache served by the main thread; every failure is a miss. */
+  embeddingCache: EmbeddingCache;
   /** Feed every incoming worker message; true when it was a host reply (and so is not a request). */
   receive(message: unknown): boolean;
 }
@@ -92,9 +106,9 @@ export function createHostClient(post: (message: HostRequest) => void): HostClie
     return { status: reply.status, headers: reply.headers, text: async () => reply.body };
   };
 
-  const withTimeout = async (build: (reqId: number) => HostRequest): Promise<HostReply | null> => {
+  const withTimeout = async (build: (reqId: number) => HostRequest, ms = CACHE_TIMEOUT_MS): Promise<HostReply | null> => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), CACHE_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), ms);
     try {
       return await call(build, controller.signal);
     } catch {
@@ -123,9 +137,28 @@ export function createHostClient(post: (message: HostRequest) => void): HostClie
     },
   };
 
+  const embeddingCache: EmbeddingCache = {
+    async getMany(keys) {
+      const found = new Map<string, Float32Array>();
+      for (let i = 0; i < keys.length; i += EMB_GET_CHUNK) {
+        const slice = keys.slice(i, i + EMB_GET_CHUNK);
+        const reply = await withTimeout((reqId) => ({ type: "embGet", reqId, keys: slice }), EMB_TIMEOUT_MS);
+        if (reply?.type === "embResult") for (const [k, v] of reply.entries) found.set(k, v);
+      }
+      return found;
+    },
+    async setMany(entries) {
+      const all = [...entries];
+      for (let i = 0; i < all.length; i += EMB_SET_CHUNK) {
+        await withTimeout((reqId) => ({ type: "embSet", reqId, entries: all.slice(i, i + EMB_SET_CHUNK) }), EMB_TIMEOUT_MS);
+      }
+    },
+  };
+
   return {
     fetcher,
     labelCache,
+    embeddingCache,
     receive(message) {
       if (!isObj(message) || typeof message["type"] !== "string" || !HOST_REPLY_TYPES.has(message["type"])) return false;
       const reqId = message["reqId"];
@@ -153,6 +186,8 @@ export interface ServeOptions {
   fetcher?: Fetcher;
   /** The label store. Required to serve cache messages. */
   labelCache?: LabelCache;
+  /** The embedding store. Required to serve `embGet` / `embSet`. */
+  embeddingCache?: EmbeddingCache;
   /**
    * Origins `http` messages may reach (or a function returning them, called per request, so a freshly chosen
    * custom base URL can be added). Default: the local and cloud LLM hosts of `net.ts`.
@@ -257,6 +292,38 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
     }
   }
 
+  async function embeddings(reqId: number, m: Obj): Promise<void> {
+    const store = options.embeddingCache;
+    const isGet = m["type"] === "embGet";
+    try {
+      if (isGet) {
+        const keys = m["keys"];
+        const valid = Array.isArray(keys) && keys.length <= 10_000 && keys.every((k) => typeof k === "string" && EMBEDDING_KEY_PATTERN.test(k));
+        if (store === undefined || !valid) return reply({ type: "embResult", reqId, entries: [] });
+        reply({ type: "embResult", reqId, entries: [...(await store.getMany(keys as string[]))] });
+      } else {
+        const entries = m["entries"];
+        const valid =
+          Array.isArray(entries) &&
+          entries.length <= 10_000 &&
+          entries.every(
+            (e) =>
+              Array.isArray(e) &&
+              e.length === 2 &&
+              typeof e[0] === "string" &&
+              EMBEDDING_KEY_PATTERN.test(e[0]) &&
+              e[1] instanceof Float32Array &&
+              e[1].length > 0 &&
+              e[1].length <= MAX_DIM,
+          );
+        if (store !== undefined && valid) await store.setMany(new Map(entries as Array<[string, Float32Array]>));
+        reply({ type: "embAck", reqId });
+      }
+    } catch {
+      reply(isGet ? { type: "embResult", reqId, entries: [] } : { type: "embAck", reqId });
+    }
+  }
+
   const listener = (event: { data: unknown }): void => {
     const m = event.data;
     if (!isObj(m) || typeof m["type"] !== "string" || !HOST_REQUEST_TYPES.has(m["type"])) return;
@@ -269,6 +336,10 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
         break;
       case "httpAbort":
         inflight.get(reqId)?.abort();
+        break;
+      case "embGet":
+      case "embSet":
+        void embeddings(reqId, m);
         break;
       default:
         void cache(reqId, m);
@@ -285,7 +356,7 @@ export function serveWorkerHost(worker: WorkerPort, options: ServeOptions): () =
 export function serveWorkerHttp(
   worker: WorkerPort,
   fetcher: Fetcher,
-  options: Omit<ServeOptions, "fetcher" | "labelCache"> = {},
+  options: Omit<ServeOptions, "fetcher" | "labelCache" | "embeddingCache"> = {},
 ): () => void {
   return serveWorkerHost(worker, { ...options, fetcher });
 }

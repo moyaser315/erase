@@ -3,8 +3,8 @@
 //   import { SourceRegistry } from "@erase/core";
 //   import { xSource } from "@erase/source-x";
 //   startAnalysisWorker(new SourceRegistry([xSource]));
-// Messages follow `WorkerRequest` / `WorkerResponse` in worker-handler.ts. Network and the label cache come from
-// the main thread: call `serveWorkerHost(worker, { fetcher, labelCache })` (worker-host.ts) after creating it.
+// Messages follow `WorkerRequest` / `WorkerResponse` in worker-handler.ts. Network and the caches come from
+// the main thread: call `serveWorkerHost(worker, { fetcher, labelCache, embeddingCache })` (worker-host.ts) after creating it.
 import { TransformersEmbedder } from "./embed/transformers.ts";
 import type { SourceRegistry } from "./sources/registry.ts";
 import { createHostClient } from "./worker-host.ts";
@@ -23,6 +23,7 @@ export function startAnalysisWorker(sources: SourceRegistry): void {
     createEmbedder: (config, onLoadProgress) => new TransformersEmbedder({ ...config, onLoadProgress }),
     fetcher: host.fetcher,
     labelCache: host.labelCache,
+    embeddingCache: host.embeddingCache,
   });
   scope.onmessage = (event) => {
     if (host.receive(event.data)) return;

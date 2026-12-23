@@ -15,6 +15,14 @@ export {
 } from "./text.ts";
 export { e5Input, FakeEmbedder, type Embedder, type EmbedOptions, type EmbedKind } from "./embed/index.ts";
 export {
+  cachedEmbedder,
+  embeddingKey,
+  EMBEDDING_KEY_PATTERN,
+  MemoryEmbeddingCache,
+  type CachedEmbedderOptions,
+  type EmbeddingCache,
+} from "./embed/cache.ts";
+export {
   TransformersEmbedder,
   configureEnvironment,
   type TransformersEnv,
