@@ -334,6 +334,15 @@ importers:
 
   packages/deleter-browser:
     dependencies:
+      '@erase/core':
+        specifier: workspace:*
+        version: link:../core
+      '@huggingface/transformers':
+        specifier: ^4.3.2
+        version: 4.3.2(@types/node@26.6.12)
+      onnxruntime-node:
+        specifier: 1.30.0
+        version: 1.30.0
       playwright-core:
         specifier: 1.66.0
         version: 1.66.0

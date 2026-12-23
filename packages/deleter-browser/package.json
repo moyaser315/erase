@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Node sidecar that deletes the user's own posts through a browser window the user signs in to",
+  "description": "Node sidecar: deletes the user's own posts through a browser window the user signs in to, and reads posts with the native model runtime",
   "license": "Apache-2.0",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -14,6 +14,9 @@
     "copy-to-desktop": "node scripts/copy-to-desktop.mjs"
   },
   "dependencies": {
+    "@erase/core": "workspace:*",
+    "@huggingface/transformers": "^4.3.2",
+    "onnxruntime-node": "1.30.0",
     "playwright-core": "1.66.0"
   },
   "devDependencies": {

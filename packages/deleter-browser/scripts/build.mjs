@@ -56,6 +56,28 @@ function runOopDownloadBrowserMain() {`,
   },
 };
 
+// The native model runtime (src/embed.ts). Its native files cannot live inside a single executable: they ship next
+// to the app and load at run time through two hooks the sidecar sets once it knows their folder. sharp (images) is
+// never used for text and is left out.
+const nativeModelRuntime = {
+  name: "native-model-runtime",
+  setup(b) {
+    b.onResolve({ filter: /^sharp$/ }, () => ({ path: "sharp", namespace: "erase-stub" }));
+    b.onLoad({ filter: /.*/, namespace: "erase-stub" }, () => ({ contents: "module.exports = {};", loader: "js" }));
+    b.onLoad({ filter: /onnxruntime-node[\\/]dist[\\/]binding\.js$/ }, (args) => {
+      const s = readFileSync(args.path, "utf8");
+      return {
+        contents: patch(s, "require(`../bin/napi-v6/${process.platform}/${process.arch}/onnxruntime_binding.node`)", "globalThis.__eraseOrtBinding()"),
+        loader: "js",
+      };
+    });
+    b.onLoad({ filter: /@huggingface[\\/]transformers[\\/]dist[\\/]transformers\.node\.[cm]js$/ }, (args) => {
+      const s = readFileSync(args.path, "utf8");
+      return { contents: patch(s, 'var onnx_node_default = requireFromHere("onnxruntime-node");', "var onnx_node_default = globalThis.__eraseOnnxNode();"), loader: "js" };
+    });
+  },
+};
+
 await build({
   entryPoints: [path.join(root, "src/main.ts")],
   bundle: true,
@@ -63,7 +85,8 @@ await build({
   format: "cjs",
   target: "node22",
   outfile: path.join(root, "dist/bundle.cjs"),
-  plugins: [inlinePlaywrightAssets],
+  plugins: [inlinePlaywrightAssets, nativeModelRuntime],
+  define: { __ERASE_BUNDLED__: "true" },
   external: ["electron", "chromium-bidi/*"],
   logLevel: "info",
 });

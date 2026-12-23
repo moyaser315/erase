@@ -40,9 +40,10 @@ async function shutdown(code: number): Promise<void> {
   }
 }
 
-// Commands run in order, one at a time, except those that must act while a run is going.
-const rl = createInterface({ input: process.stdin });
-const LIVE = /"type"\s*:\s*"(pause|resume|stop|quit)"/;
+// Commands run in order, one at a time, except those that must act while a run is going, and `embed`, which has its
+// own queue and must not wait behind a browser install or sign-in.
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+const LIVE = /"type"\s*:\s*"(pause|resume|stop|quit|embed)"/;
 let chain: Promise<void> = Promise.resolve();
 rl.on("line", (line) => {
   const live = LIVE.test(line);

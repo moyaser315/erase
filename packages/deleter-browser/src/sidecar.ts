@@ -2,6 +2,7 @@
 // drive it directly: `handleLine` in, `emit` out.
 import { systemClock, type Clock } from "./clock.ts";
 import { BrowserError, BrowserSession } from "./browser.ts";
+import { EmbedError, NativeEmbedding, encodeVectors } from "./embed.ts";
 import { ProtocolError } from "./errors.ts";
 import { existsSync } from "node:fs";
 import { defaultSettings, limits, testLimits, type Limits } from "./limits.ts";
@@ -18,6 +19,8 @@ export interface SidecarOptions {
   version?: string;
   sea?: boolean;
   clock?: Clock;
+  /** Tests only: the native model reader (the real one loads onnxruntime-node). */
+  embedding?: NativeEmbedding;
   /** Tests only: a local page server standing in for the site (loopback http only) and a Chromium to use. */
   testBaseUrl?: string | undefined;
   testBrowserPath?: string | undefined;
@@ -32,6 +35,7 @@ export class Sidecar {
   private readonly limits: Limits;
   private readonly clock: Clock;
   private readonly session = new BrowserSession();
+  private readonly embedding: NativeEmbedding;
   private runner: Runner | undefined;
   private runDone: Promise<void> = Promise.resolve();
   private signInTimer: ReturnType<typeof setInterval> | undefined;
@@ -49,6 +53,7 @@ export class Sidecar {
       throw new Error("the test base URL must be a loopback http address");
     }
     this.limits = options.testBaseUrl === undefined ? limits : testLimits;
+    this.embedding = options.embedding ?? new NativeEmbedding({});
     this.session.onClosed = () => this.onWindowClosed();
   }
 
@@ -66,7 +71,7 @@ export class Sidecar {
     try {
       await this.dispatch(cmd);
     } catch (e) {
-      const code = e instanceof BrowserError || e instanceof ProtocolError ? e.code : "internal_error";
+      const code = e instanceof BrowserError || e instanceof ProtocolError || e instanceof EmbedError ? e.code : "internal_error";
       this.o.emit({ type: "error", ...(cmd.ref === undefined ? {} : { ref: cmd.ref }), code, message: String((e as Error).message ?? e) });
     }
   }
@@ -78,6 +83,7 @@ export class Sidecar {
     await this.runDone;
     this.stopSignInWatch();
     await this.session.close();
+    await this.embedding.unload();
   }
 
   private async dispatch(cmd: Command): Promise<void> {
@@ -101,6 +107,12 @@ export class Sidecar {
         return this.openSignIn(cmd);
       case "run":
         return this.startRun(cmd);
+      case "embed": {
+        const vectors = await this.embedding.embed(cmd.texts, cmd.kind, cmd.modelDir, cmd.ortDir);
+        const dim = vectors.length / cmd.texts.length;
+        this.o.emit({ type: "embed-result", ref: cmd.ref, dim, count: cmd.texts.length, vectors: encodeVectors(vectors) });
+        return;
+      }
       case "pause":
         this.needRun().pause();
         return;

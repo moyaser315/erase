@@ -8,6 +8,10 @@ export { ProtocolError };
 export const PROTOCOL_VERSION = 1;
 export const MAX_LINE_BYTES = 8 * 1024 * 1024;
 export const MAX_ITEMS = 200_000;
+/** Texts per `embed` command, and characters per text (the model reads at most 512 tokens anyway). */
+export const MAX_EMBED_TEXTS = 512;
+export const MAX_EMBED_CHARS = 100_000;
+export type EmbedKind = "passage" | "query";
 
 export type ItemKind = "post" | "reply" | "repost";
 export const ITEM_KINDS: readonly ItemKind[] = ["post", "reply", "repost"];
@@ -35,6 +39,8 @@ export type Command =
       /** Epoch seconds of earlier browser actions, so the hour and day caps hold across restarts. */
       history: number[];
     }
+  /** Reads `texts` with the native model runtime: `modelDir` holds the model files, `ortDir` the runtime's native files. */
+  | { type: "embed"; ref: string; kind: EmbedKind; texts: string[]; modelDir: string; ortDir?: string }
   | { type: "pause"; ref?: string }
   | { type: "resume"; ref?: string }
   | { type: "stop"; ref?: string }
@@ -74,6 +80,8 @@ export type Event =
   | { type: "sign-in-open"; ref?: string }
   | { type: "signed-in"; ref?: string; handle: string }
   | { type: "sign-in-closed"; ref?: string }
+  /** `vectors`: base64 of `count × dim` little-endian float32, rows in the order of `texts`. */
+  | { type: "embed-result"; ref: string; dim: number; count: number; vectors: string }
   | { type: "error"; ref?: string; code: string; message: string };
 
 
@@ -151,6 +159,14 @@ function parseItems(v: unknown): WorkItem[] {
   });
 }
 
+function parseTexts(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length === 0 || v.length > MAX_EMBED_TEXTS) return bad(`"texts" must be a list of 1 to ${MAX_EMBED_TEXTS} strings`);
+  return v.map((t, i) => {
+    if (typeof t !== "string" || t.length > MAX_EMBED_CHARS) return bad(`texts[${i}] must be a string of at most ${MAX_EMBED_CHARS} characters`);
+    return t;
+  });
+}
+
 function parseHistory(v: unknown): number[] {
   if (v === undefined) return [];
   if (!Array.isArray(v) || v.length > 100_000) return bad('"history" must be a list of epoch seconds');
@@ -210,6 +226,19 @@ export function parseCommand(line: string, limits: Limits, nonce: string): Comma
         execute,
         ...(confirmToken === undefined ? {} : { confirmToken }),
         history: parseHistory(o.history),
+      };
+    }
+    case "embed": {
+      onlyKeys(o, ["type", "ref", "kind", "texts", "modelDir", "ortDir"], type);
+      if (ref === undefined) return bad('"embed" needs a "ref"');
+      if (o.kind !== "passage" && o.kind !== "query") return bad('"kind" must be passage or query');
+      return {
+        type,
+        ref,
+        kind: o.kind,
+        texts: parseTexts(o.texts),
+        modelDir: absPath(o, "modelDir"),
+        ...(o.ortDir === undefined ? {} : { ortDir: absPath(o, "ortDir") }),
       };
     }
     case "pause":
