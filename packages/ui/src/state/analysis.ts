@@ -35,7 +35,11 @@ export async function runAnalysis(
       {
         ...(project ? { k: project.k } : {}),
         ...options.analyze,
-        embedder: embedderConfig(platform.wasmPath, modelUrl, options.analyze?.embedder),
+        embedder: embedderConfig(platform.wasmPath, modelUrl, {
+          // Desktop: read with the helper's native runtime (in-page only if it fails).
+          ...(platform.nativeEmbedding !== undefined && platform.sidecar !== undefined ? { engine: "native" as const } : {}),
+          ...options.analyze?.embedder,
+        }),
       },
       {
         signal: controller.signal,

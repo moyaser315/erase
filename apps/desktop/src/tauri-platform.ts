@@ -16,7 +16,7 @@ import {
 } from "@erase/ui";
 import { CoreError } from "@erase/core";
 import { getVersion } from "@tauri-apps/api/app";
-import { appDataDir, join } from "@tauri-apps/api/path";
+import { appDataDir, join, resourceDir } from "@tauri-apps/api/path";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
@@ -322,6 +322,10 @@ export async function createTauriPlatform(): Promise<Platform> {
     wasmPath: "/ort/",
     oauth: createOAuth(),
     sidecar: createSidecar(),
+    // The native model runtime's files ship as app resources (tauri.conf.json `bundle.resources`).
+    nativeEmbedding: {
+      paths: async () => ({ modelDir: await join(await appDataDir(), "models"), ortDir: await join(await resourceDir(), "onnxruntime") }),
+    },
     // Read by the browser deleter to place Chromium's profile inside the data folder.
     absolutePath: async (relative: string) => join(await appDataDir(), validateDataPath(relative)),
     appInfo: { version, os: osOf() },

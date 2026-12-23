@@ -58,6 +58,9 @@
     },
     "externalBin": [
       "binaries/deleter-browser"
-    ]
+    ],
+    "resources": {
+      "binaries/onnxruntime/": "onnxruntime/"
+    }
   }
 }

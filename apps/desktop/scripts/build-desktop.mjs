@@ -56,6 +56,8 @@ function walk(dir, out = []) {
 function inputHash() {
   const h = createHash("sha256");
   const files = [...walk(path.join(sidecar, "src")), ...walk(path.join(sidecar, "scripts")), path.join(sidecar, "entitlements.plist"), path.join(sidecar, "package.json")];
+  // The helper bundles the core's model code for native reading.
+  files.push(...walk(path.join(repo, "packages/core/src")));
   for (const f of files) h.update(path.relative(sidecar, f)).update(readFileSync(f));
   h.update(readFileSync(path.join(repo, "pnpm-lock.yaml"))); // dependency versions (playwright-core) change the bundle
   h.update(process.env.NODE_OFFICIAL ? execFileSync(process.env.NODE_OFFICIAL, ["-v"], { encoding: "utf8" }) : process.version);

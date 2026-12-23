@@ -4,6 +4,7 @@ import {
   serveWorkerHost,
   type EmbeddingCache,
   type LabelCache,
+  type NativeEmbed,
   type Origin,
   type WorkerPort,
   type PostLabel,
@@ -13,6 +14,7 @@ import type { Platform } from "../../platform/types.ts";
 import type { Services } from "../../state/services.tsx";
 import type { WorkerLike } from "../../worker/bridge.ts";
 import { accountEmbeddingCache } from "../../worker/embedding-cache.ts";
+import { nativeEmbedVia } from "../../worker/native-embed.ts";
 import { FileLabelCache } from "./label-cache.ts";
 
 /** Set on a worker once something serves its network and label cache, so it happens only once. */
@@ -41,6 +43,8 @@ export interface LlmHostOptions {
   labelCache: LabelCache;
   /** Post vectors of the open account, so reopening it doesn't embed every post again. */
   embeddingCache?: EmbeddingCache;
+  /** The desktop helper's native model runtime, so posts are read many times faster than in-page. */
+  nativeEmbed?: NativeEmbed;
   /** Extra origins right now (the user's custom base URL). */
   extraOrigins?: () => Iterable<Origin>;
 }
@@ -55,6 +59,7 @@ export function attachLlmHost(worker: WorkerLike, options: LlmHostOptions): () =
     fetcher: (request) => options.platform.fetcher(origins())(request),
     labelCache: options.labelCache,
     ...(options.embeddingCache === undefined ? {} : { embeddingCache: options.embeddingCache }),
+    ...(options.nativeEmbed === undefined ? {} : { nativeEmbed: options.nativeEmbed }),
     allowedOrigins: origins,
   });
   return () => {
@@ -109,11 +114,13 @@ export function ensureLlmHost(services: Services): void {
   marked[HOST_MARK] = true;
   const labelCache = accountLabelCache(services);
   const embeddingCache = accountEmbeddingCache(services.platform.files, () => services.app.getState().account?.key ?? null);
+  const nativeEmbed = nativeEmbedVia(services.platform);
   bridge.onCreate((worker) =>
     attachLlmHost(worker, {
       platform: services.platform,
       labelCache,
       embeddingCache,
+      ...(nativeEmbed === undefined ? {} : { nativeEmbed }),
       extraOrigins: () => customOrigin(services),
     }),
   );

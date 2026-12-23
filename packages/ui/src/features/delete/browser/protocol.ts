@@ -27,6 +27,7 @@ export type SidecarCommand =
       history?: number[];
       ref?: string;
     }
+  | { type: "embed"; ref: string; kind: "passage" | "query"; texts: string[]; modelDir: string; ortDir?: string }
   | { type: "pause" | "resume" | "stop" | "quit"; ref?: string };
 
 export type SidecarEvent =
@@ -50,6 +51,7 @@ export type SidecarEvent =
   | { type: "sign-in-open"; ref?: string }
   | { type: "signed-in"; handle: string; ref?: string }
   | { type: "sign-in-closed"; ref?: string }
+  | { type: "embed-result"; ref: string; dim: number; count: number; vectors: string }
   | { type: "error"; code: string; message: string; ref?: string };
 
 const TYPES = new Set([
@@ -63,6 +65,7 @@ const TYPES = new Set([
   "sign-in-open",
   "signed-in",
   "sign-in-closed",
+  "embed-result",
   "error",
 ]);
 

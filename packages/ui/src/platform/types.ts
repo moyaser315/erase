@@ -92,7 +92,16 @@ export interface Platform {
   wasmPath: string;
   oauth?: OAuthListener;
   sidecar?: Sidecar;
+  /**
+   * Desktop only: the helper (`sidecar`) can read posts with the native model runtime, many times faster than the
+   * in-page model. Absolute folders of the downloaded model and of the runtime's native files.
+   */
+  nativeEmbedding?: NativeEmbeddingPaths;
   appInfo: AppInfo;
+}
+
+export interface NativeEmbeddingPaths {
+  paths(): Promise<{ modelDir: string; ortDir: string }>;
 }
 
 export type { ArchiveInput };

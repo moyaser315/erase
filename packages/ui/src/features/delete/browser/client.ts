@@ -3,10 +3,13 @@ import type { Platform, SidecarHandle } from "../../../platform/types.ts";
 import { asEvent, type SidecarCommand, type SidecarEvent } from "./protocol.ts";
 
 const HELLO_TIMEOUT_MS = 15_000;
+/** The `ref` prefix of `embed` commands. */
+export const EMBED_REF = "embed:";
 
 /** A running browser deleter: typed commands out, typed events in. */
 export class SidecarClient {
   private readonly listeners = new Set<(event: SidecarEvent) => void>();
+  private readonly exitListeners = new Set<() => void>();
   private alive = true;
   private readonly handle: SidecarHandle;
   readonly ready: Extract<SidecarEvent, { type: "ready" }>;
@@ -20,6 +23,7 @@ export class SidecarClient {
     });
     handle.onExit(() => {
       this.alive = false;
+      for (const l of [...this.exitListeners]) l();
     });
   }
 
@@ -60,11 +64,23 @@ export class SidecarClient {
     return () => this.listeners.delete(listener);
   }
 
+  /** Called once if the helper process exits; returns the unsubscribe function. */
+  onExit(listener: () => void): () => void {
+    if (!this.alive) {
+      queueMicrotask(listener); // after the caller has its unsubscribe function
+      return () => {};
+    }
+    this.exitListeners.add(listener);
+    return () => this.exitListeners.delete(listener);
+  }
+
   /** Waits for the first event `pick` accepts. Rejects on a sidecar `error` event or the timeout. */
   waitFor<T>(pick: (event: SidecarEvent) => T | null, timeoutMs: number): Promise<T> {
     return new Promise<T>((resolve, reject) => {
       const timer = timeoutMs === Infinity ? null : setTimeout(() => finish(() => reject(new CoreError("delete_unexpected_error", "timed out"))), timeoutMs);
       const off = this.on((event) => {
+        // A failed `embed` (reading posts) is answered to its own request, not to whoever waits here.
+        if (event.type === "error" && event.ref?.startsWith(EMBED_REF) === true) return;
         if (event.type === "error") return finish(() => reject(new CoreError("delete_unexpected_error", event.code)));
         const value = pick(event);
         if (value !== null) finish(() => resolve(value));
