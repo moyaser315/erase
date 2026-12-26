@@ -31,7 +31,7 @@ async function start(ctx: StartContext): Promise<StartedRun> {
     view,
     queue,
     method: "api",
-    execute: true,
+    execute: ctx.execute,
     typedPhrase: ctx.typedPhrase,
     confirmedSelection: ctx.confirmedSelection,
     backup: ctx.backup,

@@ -77,6 +77,8 @@ export interface StartContext {
   selection: DeleteSelection;
   view: ArchiveView;
   queue: DeletionQueue;
+  /** The execute switch: without it the core refuses the run (dry run only). */
+  execute: boolean;
   typedPhrase: string;
   confirmedSelection: string;
   riskAccepted: boolean;

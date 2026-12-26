@@ -23,7 +23,7 @@ async function start(ctx: StartContext): Promise<StartedRun> {
     view,
     queue,
     method: "browser",
-    execute: true,
+    execute: ctx.execute,
     typedPhrase: ctx.typedPhrase,
     confirmedSelection: ctx.confirmedSelection,
     riskAccepted: ctx.riskAccepted,
@@ -155,7 +155,7 @@ function run(args: {
         preferChrome: true,
         items,
         settings: toBrowserSettings(args.speed),
-        execute: true,
+        execute: ctx.execute,
         confirmToken: await confirmTokenFor(items.map((i) => i.id), client.ready.nonce),
         history: args.history,
       });

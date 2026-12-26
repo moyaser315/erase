@@ -113,6 +113,7 @@ export function RunFlow(props: RunFlowProps) {
           selection,
           view,
           queue,
+          execute,
           typedPhrase: typed,
           confirmedSelection: hash,
           riskAccepted: props.riskAccepted,
