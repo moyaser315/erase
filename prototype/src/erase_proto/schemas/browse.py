@@ -16,9 +16,11 @@ class CategoryLens(BaseModel):
     descriptions: Annotated[dict[int, str], Field(description="One line per category id, when known")] = {}
     builtin: Annotated[list[int], Field(description="Ids of categories with no real topic (No topic, No text)")] = []
 
+    background: Annotated[list[int], Field(description="Ids of everyday-chatter topics: browsable, never an era")] = []
+
     def topic_ids(self) -> dict[str, int]:
-        """Category per post, with built-in categories as -1 so eras and trends skip them."""
-        skip = set(self.builtin)
+        """Category per post, with built-in and background categories as -1 so eras and trends skip them."""
+        skip = {*self.builtin, *self.background}
         return {pid: (-1 if cid in skip else cid) for pid, cid in self.primary.items()}
 
 

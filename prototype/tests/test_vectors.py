@@ -286,3 +286,30 @@ def test_nearest_centroid_ties_to_lower_id() -> None:
     mat = np.array([[1, 0], [0, 1]], dtype=np.float64)
     assert ScoringService.nearest_centroid(np.array([[S, S]]), [3, 1], mat) == [1]
     assert ScoringService.nearest_centroid(np.array([[S, S]]), [], np.zeros((0, 2))) == [-1]
+
+
+# --- clustering above the cap -----------------------------------------------------------------
+
+
+def test_sample_rows_are_everything_up_to_the_cap_then_evenly_spaced() -> None:
+    assert ClusteringService.sample_rows(10, 10) is None
+    assert ClusteringService.sample_rows(3, 10) is None
+    sample = ClusteringService.sample_rows(10, 4)
+    assert sample is not None and sample.tolist() == [0, 2, 5, 7]
+    big = ClusteringService.sample_rows(54_985, 15_000)
+    assert big is not None and len(big) == 15_000 and big[0] == 0 and big[-1] < 54_985
+    assert bool(np.all(np.diff(big) > 0))
+
+
+def test_join_by_centroid_keeps_the_sample_and_breaks_ties_to_the_lowest_id() -> None:
+    x = np.array([[0.0], [1.0], [2.0], [3.0], [10.0], [11.0]])
+    sample = np.array([0, 1, 4, 5])
+    assert ClusteringService.join_by_centroid(x, sample, np.array([0, 0, 1, 1])).tolist() == [0, 0, 0, 0, 1, 1]
+    # Row 1 sits exactly between the centroids 0 and 4.
+    tie = np.array([[0.0], [2.0], [4.0]])
+    assert ClusteringService.join_by_centroid(tie, np.array([0, 2]), np.array([0, 1])).tolist() == [0, 0, 1]
+    assert ClusteringService.join_by_centroid(tie, np.array([0, 2]), np.array([1, 0])).tolist() == [1, 0, 0]
+    # A sample row next to the other centroid still keeps the cluster Ward gave it.
+    far = np.array([[0.0], [5.0], [9.0], [10.0], [11.0]])
+    kept = ClusteringService.join_by_centroid(far, np.array([0, 1, 3, 4]), np.array([0, 0, 1, 1]))
+    assert kept[1] == kept[0] and kept[2] == kept[3]

@@ -1,0 +1,558 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://erase.app/schema/personal-context.v1.json",
+  "title": "erase personal context",
+  "description": "Exported personal context: enabled items only. Raw posts never appear.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "generatedAt",
+    "sources",
+    "about",
+    "focus",
+    "topics",
+    "eras",
+    "voice",
+    "interests",
+    "movedPast",
+    "sensitive"
+  ],
+  "properties": {
+    "format": {
+      "const": "erase.personal-context"
+    },
+    "version": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "about": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/about"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/focus"
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/topic"
+      }
+    },
+    "eras": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/era"
+      }
+    },
+    "voice": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/voice"
+      }
+    },
+    "interests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interest"
+      }
+    },
+    "movedPast": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/moved"
+      }
+    },
+    "sensitive": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sensitiveTopic"
+      }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "accounts",
+        "data",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "data": {
+          "enum": [
+            "user",
+            "posts",
+            "likes",
+            "eras",
+            "project"
+          ]
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "kind",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "kind": {
+          "enum": [
+            "declared",
+            "latest_era"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "name",
+        "weight",
+        "posts",
+        "firstSeen",
+        "lastSeen",
+        "trend"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "posts": {
+          "type": "integer"
+        },
+        "firstSeen": {
+          "type": "string"
+        },
+        "lastSeen": {
+          "type": "string"
+        },
+        "trend": {
+          "enum": [
+            "rising",
+            "steady",
+            "fading"
+          ]
+        }
+      }
+    },
+    "era": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "start",
+        "end",
+        "topics",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "facet",
+        "summary",
+        "values"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "facet": {
+          "enum": [
+            "languages",
+            "mix",
+            "length",
+            "emoji",
+            "rhythm",
+            "kinds"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "interest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "topic",
+        "likes",
+        "share"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "topic": {
+          "type": "string"
+        },
+        "likes": {
+          "type": "integer"
+        },
+        "share": {
+          "type": "number"
+        }
+      }
+    },
+    "moved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "topic",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "topic": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "marked_delete",
+            "off_topic"
+          ]
+        }
+      }
+    },
+    "sensitiveTopic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "enabled",
+        "provenance",
+        "sensitive",
+        "topic",
+        "category",
+        "weight",
+        "posts",
+        "firstSeen",
+        "lastSeen"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "sensitive": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality",
+            null
+          ]
+        },
+        "topic": {
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "religion",
+            "politics",
+            "health",
+            "sexuality"
+          ]
+        },
+        "weight": {
+          "type": "number"
+        },
+        "posts": {
+          "type": "integer"
+        },
+        "firstSeen": {
+          "type": "string"
+        },
+        "lastSeen": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "accountKey",
+        "posts",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "accountKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "posts": {
+          "type": "integer"
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

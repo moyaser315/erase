@@ -6,15 +6,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseArchive } from "../../src/archive.ts";
+import { buildSelection, exportFilteredArchive, parseArchive, type XArchive } from "../../../sources/x/src/index.ts";
 import { centerVectors, centeringToJson, languageMeans } from "../../src/center.ts";
-import { buildLinkage, cutTree, linkageRows } from "../../src/cluster.ts";
-import { buildSelection, exportFilteredArchive } from "../../src/export.ts";
+import { buildLinkage, clusterSample, cutAll, cutTree, linkageRows } from "../../src/cluster.ts";
 import { computeEras } from "../../src/insights.ts";
 import { labelCategories } from "../../src/label.ts";
 import { adjustedRandIndex, cosine } from "../../src/metrics.ts";
 import { computeCentroids, primaryOf, scoreVectors } from "../../src/score.ts";
-import type { Archive, ScoreList } from "../../src/types.ts";
+import { categoryTopics, topicLines, topicVectors, TOPICS } from "../../src/topics.ts";
+import type { ScoreList } from "../../src/types.ts";
 import { utf8Encode } from "../../src/util.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -28,7 +28,7 @@ const DIM = 384;
 const golden = <T>(name: string): T => JSON.parse(readFileSync(join(GOLDEN, name), "utf8")) as T;
 const has = (name: string) => existsSync(join(GOLDEN, name));
 
-function loadArchive(): Archive {
+function loadArchive(): XArchive {
   const dataDir = join(ARCHIVE, "data");
   const files = new Map<string, string>();
   for (const f of readdirSync(dataDir)) if (f.endsWith(".js")) files.set(`data/${f}`, readFileSync(join(dataDir, f), "utf8"));
@@ -47,7 +47,7 @@ function loadEmbeddings(): { ids: string[]; vectors: Float32Array } {
 }
 
 /** Language-centered vectors computed here from the raw golden embeddings (spec §3b). */
-function loadCentered(archive: Archive): { ids: string[]; raw: Float32Array; vectors: Float64Array; langs: string[] } {
+function loadCentered(archive: XArchive): { ids: string[]; raw: Float32Array; vectors: Float64Array; langs: string[] } {
   const { ids, vectors: raw } = loadEmbeddings();
   const byId = new Map(archive.posts.map((p) => [p.id, p]));
   const langs = ids.map((id) => byId.get(id)!.lang_class);
@@ -55,7 +55,7 @@ function loadCentered(archive: Archive): { ids: string[]; raw: Float32Array; vec
 }
 
 describe.skipIf(!READY)("parity with the Python prototype", () => {
-  const archive = READY ? loadArchive() : (null as unknown as Archive);
+  const archive = READY ? loadArchive() : (null as unknown as XArchive);
 
   it("parses identical normalized posts", () => {
     const expected = golden<unknown[]>("posts.json");
@@ -193,6 +193,30 @@ describe.skipIf(!READY)("parity with the Python prototype", () => {
     );
   });
 
+  describe.skipIf(!has("topic_embeddings.f32"))("built-in topic names (from the Python embeddings)", () => {
+    const lines = topicLines();
+    const loadTopics = (): Float64Array => {
+      const buf = readFileSync(join(GOLDEN, "topic_embeddings.f32"));
+      expect(buf.byteLength).toBe(lines.texts.length * DIM * 4);
+      const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const raw = Float32Array.from({ length: lines.texts.length * DIM }, (_, i) => view.getFloat32(i * 4, true));
+      return topicVectors(raw, DIM, lines.owner, TOPICS.length);
+    };
+    for (const k of KS) {
+      it.skipIf(!has(`topics-k${k}.json`) || !has(`categories-k${k}.json`))(`names >= 95% of categories the same at k=${k}`, () => {
+        const { ids, vectors: raw } = loadEmbeddings();
+        const cats = golden<Record<string, number>>(`categories-k${k}.json`);
+        const expected = golden<Record<string, string>>(`topics-k${k}.json`);
+        const got = categoryTopics(raw, DIM, Int32Array.from(ids, (id) => cats[id] ?? -1), loadTopics());
+        const keys = Object.keys(expected);
+        const same = keys.filter((c) => TOPICS[got[Number(c)]!]?.id === expected[c]).length;
+        console.info(`topics k=${k}: ${same}/${keys.length} categories named the same`);
+        expect(keys.length).toBeGreaterThan(0);
+        expect(same / keys.length).toBeGreaterThanOrEqual(0.95);
+      });
+    }
+  });
+
   describe.skipIf(!MODEL_TESTS)("embeddings (ERASE_MODEL_TESTS=1)", () => {
     it(
       "fp32 transformers.js embeddings have cosine >= 0.999 with the Python ones",
@@ -223,3 +247,55 @@ if (!READY) {
     it.skip(`skipped: no golden files at ${GOLDEN} (run prototype/scripts/make_golden.py)`, () => {});
   });
 }
+
+// Clustering above the cap (contracts "Clustering above the cap"): golden made by
+// `make_golden.py --archive fixtures/synthetic/full --cluster-cap 500` (real e5 embeddings of the full archive).
+const CAP_DIR = process.env.ERASE_CAP_GOLDEN_DIR ?? join(GOLDEN, "cluster-cap");
+const CAP_ARCHIVE = process.env.ERASE_CAP_ARCHIVE_DIR ?? join(ROOT, "fixtures/synthetic/full");
+const CAP_READY = existsSync(join(CAP_DIR, "meta.json")) && existsSync(join(CAP_ARCHIVE, "data"));
+
+describe.skipIf(!CAP_READY)("parity: clustering above the cap", () => {
+  const meta = CAP_READY ? (JSON.parse(readFileSync(join(CAP_DIR, "meta.json"), "utf8")) as { cap: number; embedded: number }) : { cap: 0, embedded: 0 };
+  const ids = CAP_READY ? (JSON.parse(readFileSync(join(CAP_DIR, "embedding_ids.json"), "utf8")) as string[]) : [];
+  const raw = (() => {
+    if (!CAP_READY) return new Float32Array(0);
+    const buf = readFileSync(join(CAP_DIR, "embeddings.f32"));
+    const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    return Float32Array.from({ length: ids.length * DIM }, (_, i) => view.getFloat32(i * 4, true));
+  })();
+  const archive = (() => {
+    if (!CAP_READY) return null as unknown as XArchive;
+    const files = new Map<string, string>();
+    const dir = join(CAP_ARCHIVE, "data");
+    for (const f of readdirSync(dir)) if (f.endsWith(".js")) files.set(`data/${f}`, readFileSync(join(dir, f), "utf8"));
+    return parseArchive(files);
+  })();
+
+  it("embeds the same posts, above the cap", () => {
+    expect(archive.posts.filter((p) => p.lang_class !== "none").map((p) => p.id)).toEqual(ids);
+    expect(ids.length).toBe(meta.embedded);
+    expect(ids.length).toBeGreaterThan(meta.cap);
+  });
+
+  for (const k of KS) {
+    it(`assigns every post like Python at k=${k} (identical ids)`, () => {
+      const byId = new Map(archive.posts.map((p) => [p.id, p]));
+      const langs = ids.map((id) => byId.get(id)!.lang_class);
+      const vectors = centerVectors(raw, DIM, langs, languageMeans(raw, DIM, langs));
+      const sample = clusterSample(ids.length, meta.cap)!;
+      const sampleVectors = new Float64Array(sample.length * DIM);
+      sample.forEach((row, i) => sampleVectors.set(vectors.subarray(row * DIM, (row + 1) * DIM), i * DIM));
+      const linkage = buildLinkage(sampleVectors, DIM, { precision: "float64" });
+      const got = cutAll(linkage, k, vectors, DIM, sample);
+      const expected = golden<Record<string, number>>(`cluster-cap/categories-k${k}.json`);
+      const want = ids.map((id) => expected[id]!);
+      const same = got.filter((c, i) => c === want[i]).length;
+      console.info(`cap k=${k}: ${same}/${ids.length} identical ids, ARI ${adjustedRandIndex(got, want).toFixed(4)}`);
+      expect(got.length).toBe(want.length);
+      expect(adjustedRandIndex(got, want)).toBeGreaterThanOrEqual(0.95);
+      expect(Array.from(got)).toEqual(want);
+      for (const p of archive.posts) if (p.lang_class === "none") expect(expected[p.id]).toBe(-1);
+      expect(cutTree(linkage, k).length).toBe(sample.length);
+    });
+  }
+});

@@ -34,14 +34,14 @@ def render() -> None:
         "out)."
     )
     topic_ids = lz.topic_ids()
-    eras = InsightsService.eras(a.archive.posts, topic_ids, resources.settings().insights.era_min_posts)
-    if not eras:
-        st.info("Not enough posts per quarter to find eras.")
-        return
-    colors = lens_colors(lz)
-    _timeline(eras, lz, colors)
-    _chapters(a, eras, lz, colors, topic_ids)
-    _topic_mix(a, lz, colors, topic_ids)
+    eras = InsightsService.eras(a.archive.posts, topic_ids, resources.settings().insights)
+    if eras:
+        colors = lens_colors(lz)
+        _timeline(eras, lz, colors)
+        _chapters(a, eras, lz, colors, topic_ids)
+        _topic_mix(a, lz, colors, topic_ids)
+    else:
+        st.info("No era yet: no topic led your posts clearly for at least two quarters in a row.")
     view = session.current_view()
     if view is not None:
         with st.expander("Likes vs posts (embedding clusters)"):

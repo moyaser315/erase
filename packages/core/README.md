@@ -25,11 +25,9 @@ In a browser, ONNX Runtime's wasm files must come from the app itself; nothing i
 
 ```ts
 new TransformersEmbedder({ environment: { wasmPaths: "/ort/" } });
-// or, through the worker:
-worker.postMessage({ id: 1, type: "analyze", input, options: { embedder: { environment: { wasmPaths: "/ort/" } } } });
 ```
 
-The worker accepts only `dtype`, `device`, `batchSize` and a few cache settings from a message; `wasmPaths` there must be a path on the app's origin. The model, its revision and the download host can't be changed by a message.
+The model, its revision and the download host are pinned and can't be changed by the app at run time.
 
 ## Limits and errors
 

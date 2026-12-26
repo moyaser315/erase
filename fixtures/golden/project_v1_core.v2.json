@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "archive_path": "",
+  "account_id": "4242",
+  "username": "erase_test",
+  "fingerprint": "00112233aabbccdd",
+  "post_count": 200,
+  "embedder": "",
+  "k": 12,
+  "centered": true,
+  "tau": 0.82,
+  "delta": 0.03,
+  "merges": {
+    "5": 1,
+    "7": 1,
+    "9": 2
+  },
+  "renames": {
+    "0": "Rust",
+    "2": "قهوة · ahwa"
+  },
+  "rejected": [
+    4
+  ],
+  "category_marks": {
+    "-1": "delete",
+    "0": "keep",
+    "2": "delete"
+  },
+  "post_marks": {
+    "1041702336155760906": "keep"
+  },
+  "brand": "tech + faith · تقنية",
+  "llm_preset": "",
+  "llm_base_url": "",
+  "llm_model": "",
+  "llm_focus": "",
+  "taxonomy": null,
+  "labels": {},
+  "llm_category_marks": {},
+  "relevance_marks": {},
+  "created_at": "2026-12-01T00:00:00Z",
+  "updated_at": "2026-12-13T00:00:00Z"
+}

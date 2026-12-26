@@ -13,7 +13,7 @@ from erase_proto.schemas.archive import Post
 from erase_proto.schemas.browse import CategoryLens
 from erase_proto.services.analysis_service import AnalysisService
 from erase_proto.services.browse_service import BrowseService
-from erase_proto.ui import session
+from erase_proto.ui import resources, session
 from erase_proto.ui.cards import CardInfo, Owner, tweet_card, tweet_grid
 from erase_proto.ui.theme import category_colors
 
@@ -29,13 +29,15 @@ def md(text: str) -> str:
 
 
 def category_name(cat: int, view: CategoryView | None) -> str:
-    """The user's name for a category, or its id and top three terms."""
+    """The user's name for a category, else its built-in topic, else its id and top three terms."""
     if cat == -1:
         return "No text"
     r = session.review()
     # Unicode isolates (FSI ... PDI) keep Arabic names from reordering the text around them.
     if cat in r.renames:
         return f"⁨{r.renames[cat]}⁩"
+    if view is not None and cat in view.topics:
+        return f"#{cat} ⁨{resources.topics().topics[view.topics[cat]].name}⁩"
     terms = view.labels.get(cat, []) if view else []
     label = " · ".join(terms[:3]) if terms else "(no words)"
     return f"#{cat} ⁨{label}⁩"
@@ -64,7 +66,8 @@ def lens() -> CategoryLens | None:
     if r.taxonomy is not None and r.labels:
         return BrowseService.ai_lens(a.archive.posts, r)
     names = {g: category_name(g, view) for g in [*view.group_ids, -1]}
-    return BrowseService.cluster_lens(AnalysisService.primary_by_id(a, view), names)
+    everyday = [g for g, t in view.topics.items() if resources.topics().topics[t].everyday]
+    return BrowseService.cluster_lens(AnalysisService.primary_by_id(a, view), names, everyday)
 
 
 def lens_colors(lens: CategoryLens) -> dict[int, str]:

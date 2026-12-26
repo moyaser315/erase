@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adjustedRandIndex, cosine } from "../../src/metrics.ts";
-import { compareCodePoints, compareIds, parseXDate, quarterOf, round6 } from "../../src/util.ts";
+import { compareCodePoints, compareIds, isNumericId, quarterOf, round6 } from "../../src/util.ts";
 
 describe("adjustedRandIndex", () => {
   it("is 1 for identical partitions under relabeling", () => {
@@ -48,10 +48,10 @@ describe("ids and dates", () => {
   it("compares strings by code point", () => {
     expect(["b", "\u{1F600}", "～", "a"].sort(compareCodePoints)).toEqual(["a", "b", "～", "\u{1F600}"]);
   });
-  it("parses X dates to UTC", () => {
-    expect(parseXDate("Thu Dec 11 09:15:02 +0000 2026")).toBe("2026-12-11T09:15:02Z");
-    expect(parseXDate("Thu Dec 11 01:15:02 +0300 2026")).toBe("2026-12-10T22:15:02Z");
-    expect(parseXDate("2026-12-11")).toBeNull();
+  it("accepts only digit ids", () => {
+    expect(isNumericId("1234567890123456789")).toBe(true);
+    expect(isNumericId("12a")).toBe(false);
+    expect(isNumericId("")).toBe(false);
   });
   it("labels quarters", () => {
     expect(quarterOf("2021-01-01T00:00:00Z")).toBe("2021Q1");

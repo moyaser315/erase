@@ -1,0 +1,4 @@
+dist/
+public/ort/
+test-results/
+playwright-report/

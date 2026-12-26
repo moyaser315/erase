@@ -45,6 +45,41 @@ class ClusteringService:
         return ClusteringService.renumber(fcluster(tree, k, criterion="maxclust"))
 
     @staticmethod
+    def sample_rows(n: int, cap: int) -> IntVector | None:
+        """Rows Ward runs on: all of them (None) up to cap, else cap evenly spaced rows floor(s * n / cap)."""
+        if n <= cap:
+            return None
+        return np.array([s * n // cap for s in range(cap)], dtype=np.int64)
+
+    @staticmethod
+    def join_by_centroid(vectors: AnyFloatMatrix, sample: IntVector, sample_labels: IntVector) -> IntVector:
+        """Category per row: sample rows keep theirs, the others join the nearest sample centroid (ties: lowest id)."""
+        x = np.asarray(vectors, dtype=np.float64)
+        count = int(sample_labels.max()) + 1
+        # Sequential sums in row order, so TypeScript gets the same floats.
+        sums = np.zeros((count, x.shape[1]))
+        sizes = np.zeros(count)
+        for row, label in zip(sample.tolist(), sample_labels.tolist(), strict=True):
+            sums[label] += x[row]
+            sizes[label] += 1
+        centroids = sums / sizes[:, None]
+        # Squared distance summed in dimension order; argmin takes the first minimum.
+        squared = np.zeros((len(x), count))
+        for d in range(x.shape[1]):
+            diff = x[:, d, None] - centroids[None, :, d]
+            squared += diff * diff
+        labels = squared.argmin(axis=1).astype(np.int64)
+        labels[sample] = sample_labels
+        return ClusteringService.renumber(labels)
+
+    @staticmethod
+    def cut_all(tree: FloatMatrix, vectors: AnyFloatMatrix, sample: IntVector | None, k: int) -> IntVector:
+        """Category per embedded row at k, cutting the sample's tree and joining the other rows by centroid."""
+        if sample is None:
+            return ClusteringService.cut(tree, len(vectors), k)
+        return ClusteringService.join_by_centroid(vectors, sample, ClusteringService.cut(tree, len(sample), k))
+
+    @staticmethod
     def assign_all(post_ids: Sequence[str], embedded_ids: Sequence[str], rows: Sequence[int]) -> dict[str, int]:
         """{post_id: category} for every post; posts that weren't embedded get -1."""
         by_id = dict(zip(embedded_ids, (int(r) for r in rows), strict=True))

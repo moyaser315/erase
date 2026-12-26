@@ -11,6 +11,10 @@
   "delta": 0.08,
   "top_terms": 10,
   "era_min_posts": 5,
+  "era_min_share": 0.3,
+  "era_max_gap": 1,
+  "era_min_quarters": 2,
   "_note": "tau/delta apply to language-centered similarities; starting values, tune on a real archive",
-  "center_min_group": 5
+  "center_min_group": 5,
+  "cluster_sample_cap": 15000
 }

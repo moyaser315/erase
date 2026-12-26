@@ -1,0 +1,21 @@
+{
+  "name": "@erase/context",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turns reviewed erase data into a portable, local personal context (Markdown and JSON)",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./schema/personal-context.schema.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -21,7 +21,7 @@ describe("e5Input", () => {
 describe("FakeEmbedder", () => {
   it("is deterministic, normalized and topic-sensitive", async () => {
     const e = new FakeEmbedder();
-    const texts = ["rust compiler crate", "rust crate release", "قهوة الصباح", ""];
+    const texts = ["rust compiler crate", "rust crate release", "قهوة الصباح", "", "ana 3ayez a5ls el project", "el deploy خلص النهارده"];
     const a = await e.embed(texts);
     const b = await e.embed(texts);
     expect(Array.from(a)).toEqual(Array.from(b));

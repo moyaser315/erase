@@ -1,0 +1,92 @@
+[
+  {
+    "provider_id": "ollama@localhost:11434",
+    "model": "qwen3:14b",
+    "focus": "",
+    "keys": [
+      "56064035e4b4d8266573b4e88ac8bb4288f1c3a39a3bd41bf647362731c696f9",
+      "13ce05aefafdb104139d1e4c3461491a5bcab0a20eba4664ce9f833fc6184a3e",
+      "a0ddae2ceb85052bbd16fa7b0b56f2f6294247a6572d3b4a8596d92fa5fc7484",
+      "5659b86062984231af3672bf48181fa4f9134cbd43e26f93c11dfddea9be6bbc",
+      "3db9af5a5a40098355aa457fcedfdcd4adffe7d442fe8588a254de7c49385626",
+      "3363269c5086400ec6e4e9c87dc0e4bda711676e6458df26ea14128ce18bb1b4",
+      "200448b5bdbad2cc06dc59a66e700b119fc79f36636867c83eb1655e52fb9196",
+      "fecd6d2c7cf9cba4d9b67818c5101dfd78452f3be50842ecceefb652335ba7f2"
+    ]
+  },
+  {
+    "provider_id": "ollama@localhost:11434",
+    "model": "qwen3:14b",
+    "focus": "AI engineering والذكاء الاصطناعي",
+    "keys": [
+      "32cfa5c7f478b4393d1cbce27472caede8502e65bcaa9b28a2ff22cdab8273e8",
+      "5ae485ddf56fafd280fd14d28e439cb9a1ac527078f0af2850a6d07912933c03",
+      "a6f76267c88d5ea9d9d3a19cf3d49a8fe6bf63dd6b4140c51efa74c9c49661dc",
+      "6ca5102977bd12e79505fe263cca8e023d5c6c4a45bccaa55f5a8ff40133c5d6",
+      "bec80a2bdbb308a82bd09d8f9723e181c39f2cd3802693650f459c905dc0b003",
+      "74e4f92242a6523046681482f2785129c0fcf93052c2bb221a06c7facd93e36e",
+      "5842f89b1b2f81c3144f5222f2b6d538127c44bba6435d10571b6d54f1d0c74f",
+      "2ba5e64a52d134ad75cf58764f27d9e5c37e4d390f7393412a25e0cf0cb4fcc6"
+    ]
+  },
+  {
+    "provider_id": "anthropic@api.anthropic.com",
+    "model": "claude-haiku-5-5",
+    "focus": "",
+    "keys": [
+      "fe3b6d6f0a3c875974e121f47727430d866f2829e762e3894120de5c59a2e466",
+      "40bb7fc99fe5a1aad2ea524d22a51673aa9afd3633adc1dda05eb53f0cc1baea",
+      "581fed3d9f0d2fa6fcf72f4118685c009a1bd740cc3a576390679c7fa4fd8526",
+      "0af6e3dcbcd3d06b93ec906a3f1ffd59421aa1f9731d3494b1ca66aacb02693b",
+      "ab12cb37faaa4c912d64469b2fe9374b0ee41a3c1ceb424e529ef5cd18921cc5",
+      "b6aee4d507f9dbd651edb7a498aa392a681f3f2ad6a29e920df471df36480406",
+      "eaa362faf51699e6760de8cebc758fa2a10d3edafb8f023cf2ba3f36f293a405",
+      "e9d183f164b0c51124b893e7fec29d89e86dcff81998943ac28c24ea5ebb6f38"
+    ]
+  },
+  {
+    "provider_id": "anthropic@api.anthropic.com",
+    "model": "claude-haiku-5-5",
+    "focus": "AI engineering والذكاء الاصطناعي",
+    "keys": [
+      "0c1191b8f8afbab8ede660bbac6c21cf3ded9ae367a0c35addbf59b03793da34",
+      "cfbec3dcdd9fc3d2b742cad0d13292ef2a60289461b90d90fba6d482e2379cbe",
+      "684d454c023d1fe39226efe5845d6b3076e9d9fabc3ef2217a8ab6ebb4eca5dd",
+      "f4a1da900c59dca31dc4e592b8ad6e3cbacf0396068286231e60013451210d3b",
+      "e542f60ee522ed3e353b5f2378c0c1b603b5a27fa7e1eaadd4dfcb18f1d2e7ab",
+      "cc53d870254c1494f72994785bdb8a5f5c0e3aaacc6c41619e19fb16ed623589",
+      "27e46a86d2ee1b6b994cbc99cc270eff51da8a8f6cfaab613390d424e9717e49",
+      "3095f15f185aedbcb58d7a816037985429dbade91e2345b41f2ea2aff66de9db"
+    ]
+  },
+  {
+    "provider_id": "openai_compatible@Example.com:8443",
+    "model": "gpt-x",
+    "focus": "",
+    "keys": [
+      "c18d5e7625f5df785417cd4909a1b37d4b22e1aeb894a0bc188c02ac8b00171f",
+      "3f06a872545a0bb9cd4a62832c6edfa1a39108e595803558839d09547082adce",
+      "8f99beba793eacf226dbf88212c174620a1bac5748d5f051d58c80cd7a462e60",
+      "052b949a1588a76c9a9ee4aeb1f6499005534a86859edf7e2abdb98cc55cd201",
+      "05419b3dd6e5611e98d61a9875429af31656d108936ed8901903e7d796407586",
+      "d7ff9a72e10b5615d527189908fdae86d8d8693913586bb50339bbfe3412be29",
+      "d13d3c65ff2882bb37aaa950205eb061b18c6554304c7bb2aa674cb8f3d7572d",
+      "b727746785f0bfb67ab48e3887798c9a58801ffc4e655091956e7d357e57f5df"
+    ]
+  },
+  {
+    "provider_id": "openai_compatible@Example.com:8443",
+    "model": "gpt-x",
+    "focus": "AI engineering والذكاء الاصطناعي",
+    "keys": [
+      "b662b56cd49f60a0c5fa73d4bef493deb71b261dd379c9efabb6aef3ca354feb",
+      "1ab5d609e2e5b3ac18483e31d9a4cd2b164d666121c18466c2f978ce1457c85a",
+      "068a5f233364736e7eea4c5513a8968c3183028e5d3b75a511a776bb4f18c61f",
+      "04e60c27595707fb1d26a600a3d4fea1efb1bffc0494963f3474695baef28143",
+      "d3174adf795a8fe0354ece44184145532249e37db962736624e7125dba7ce778",
+      "502a5eee7c7fb69b8ac49746a21cf8c72d6e6e02393b0a9389fbf76e62bfe325",
+      "f6ab74289c66804c8a3a464d1251e8c7b3a40dfde9bd1f53f1c40e0ab8c4dbf0",
+      "8d5f66897ba315da922ecaa9b51f581fcf04e48d55c51c0331414d108f03c028"
+    ]
+  }
+]

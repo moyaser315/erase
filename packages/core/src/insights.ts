@@ -12,60 +12,98 @@ export interface Era {
 }
 
 export interface EraOptions {
-  /** Quarters with fewer posts are skipped. Default `era_min_posts`. */
+  /** Quarters with fewer counted posts never qualify. Default `era_min_posts`. */
   minPosts?: number;
+  /** Share of a quarter's counted posts its leading category needs. Default `era_min_share`. */
+  minShare?: number;
+  /** Non-qualifying quarters an era may bridge. Default `era_max_gap`. */
+  maxGap?: number;
+  /** Fewest calendar quarters an era spans. Default `era_min_quarters`. */
+  minQuarters?: number;
   /** Count posts without text (category -1) too. Default false. */
   includeNoText?: boolean;
 }
 
+/** "2021Q3" → a running quarter number, and back. */
+function quarterIndex(q: string): number {
+  return Number(q.slice(0, 4)) * 4 + Number(q.slice(5)) - 1;
+}
+function quarterLabel(i: number): string {
+  return `${Math.floor(i / 4)}Q${(i % 4) + 1}`;
+}
+
 /**
- * Eras (spec §7): bucket posts by UTC calendar quarter, find each quarter's dominant primary
- * category (ties → lower id), skip quarters with fewer than `minPosts` posts, then merge
- * consecutive remaining quarters with the same dominant category.
+ * Eras (spec §7): runs of calendar quarters where one category clearly led. A quarter qualifies when it has
+ * `minPosts` counted posts and its leading category (ties → lower id) has `minShare` of them. A run continues
+ * through qualifying quarters with the same leader, bridging up to `maxGap` quarters that don't qualify (empty
+ * ones included); a different clear leader starts a new run. Runs shorter than `minQuarters` are dropped.
  *
- * @param primary primary category per post (same order as `posts`), -1 for no text
+ * @param primary category per post (same order as `posts`); -1 is not counted
  */
 export function computeEras(posts: readonly Post[], primary: ArrayLike<number>, options: EraOptions = {}): Era[] {
   const minPosts = options.minPosts ?? DEFAULTS.era_min_posts;
-  const byQuarter = new Map<string, Map<number, number>>();
+  const minShare = options.minShare ?? DEFAULTS.era_min_share;
+  const maxGap = options.maxGap ?? DEFAULTS.era_max_gap;
+  const minQuarters = options.minQuarters ?? DEFAULTS.era_min_quarters;
+  const byQuarter = new Map<number, Map<number, number>>();
   posts.forEach((p, i) => {
     const c = primary[i]!;
     if (c < 0 && !options.includeNoText) return;
-    const q = quarterOf(p.created_at);
+    const q = quarterIndex(quarterOf(p.created_at));
     let counts = byQuarter.get(q);
     if (!counts) byQuarter.set(q, (counts = new Map()));
     counts.set(c, (counts.get(c) ?? 0) + 1);
   });
-  const quarters = [...byQuarter.keys()].sort();
-  const eras: Array<Era & { counts: Map<number, number>; total: number }> = [];
-  for (const q of quarters) {
-    const counts = byQuarter.get(q)!;
+  if (byQuarter.size === 0) return [];
+  const quarters = [...byQuarter.keys()];
+  const first = Math.min(...quarters);
+  const last = Math.max(...quarters);
+  const runs: Array<{ start: number; end: number; category: number }> = [];
+  let run: { start: number; end: number; category: number } | null = null;
+  let gap = 0;
+  for (let q = first; q <= last; q++) {
+    const counts = byQuarter.get(q);
     let total = 0;
-    let dominant = 0;
+    let lead = 0;
     let best = -1;
-    for (const [c, count] of counts) {
+    for (const [c, count] of counts ?? []) {
       total += count;
-      if (count > best || (count === best && c < dominant)) {
+      if (count > best || (count === best && c < lead)) {
         best = count;
-        dominant = c;
+        lead = c;
       }
     }
-    if (total < minPosts) continue;
-    const last = eras[eras.length - 1];
-    if (last && last.category === dominant) {
-      last.end = q;
-      last.total += total;
-      for (const [c, count] of counts) last.counts.set(c, (last.counts.get(c) ?? 0) + count);
+    const qualifies = total >= minPosts && total > 0 && best / total >= minShare;
+    if (qualifies && run !== null && run.category === lead && gap <= maxGap) {
+      run.end = q;
+      gap = 0;
+    } else if (qualifies) {
+      if (run !== null) runs.push(run);
+      run = { start: q, end: q, category: lead };
+      gap = 0;
     } else {
-      eras.push({ start: q, end: q, category: dominant, share: 0, counts: new Map(counts), total });
+      gap++;
+      if (run !== null && gap > maxGap) {
+        runs.push(run);
+        run = null;
+      }
     }
   }
-  return eras.map((e) => ({
-    start: e.start,
-    end: e.end,
-    category: e.category,
-    share: round6((e.counts.get(e.category) ?? 0) / e.total),
-  }));
+  if (run !== null) runs.push(run);
+  const eras: Era[] = [];
+  for (const r of runs) {
+    if (r.end - r.start + 1 < minQuarters) continue;
+    let total = 0;
+    let own = 0;
+    for (let q = r.start; q <= r.end; q++) {
+      for (const [c, count] of byQuarter.get(q) ?? []) {
+        total += count;
+        if (c === r.category) own += count;
+      }
+    }
+    eras.push({ start: quarterLabel(r.start), end: quarterLabel(r.end), category: r.category, share: round6(own / total) });
+  }
+  return eras;
 }
 
 export type LanguageCounts = Record<LangClass, number>;

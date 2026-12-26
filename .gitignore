@@ -8,6 +8,8 @@ my-archive/
 twitter-*/
 data/
 !fixtures/synthetic/*/data/
+# The 60k-post performance archive is generated locally (generate.py --sizes large), never committed.
+fixtures/synthetic/large/
 .erase/
 browser-profile/
 queue-*.jsonl
@@ -87,3 +89,23 @@ Thumbs.db
 !.vscode/settings.json
 *.swp
 *~
+
+# ─── App build outputs and bundled assets ─────────────────────
+apps/desktop/src-tauri/target/
+apps/desktop/dist/
+apps/desktop/public/ort/
+apps/desktop/src-tauri/binaries/
+packages/*/dist/
+packages/ui/dist-dev/
+packages/ui/public/
+packages/ui/test-results/
+packages/ui/playwright-report/
+**/test-results/
+
+# Web app build output and copied ONNX runtime files
+apps/web/dist/
+apps/web/public/ort/
+
+# Screenshots written by the browser tests on every run
+packages/ui/e2e/screenshots/
+apps/web/e2e/screenshots/

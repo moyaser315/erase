@@ -1,0 +1,18 @@
+export { AiSetupCard, type AiSetupCardProps } from "./AiSetupCard.tsx";
+export { AiSetupBanner } from "./AiSetupBanner.tsx";
+export { OllamaSetup } from "./OllamaSetup.tsx";
+export { ServiceSetup, type ServiceSetupProps } from "./ServiceSetup.tsx";
+export { FocusEditor, type FocusEditorProps } from "./FocusEditor.tsx";
+export { ConsentPanel } from "./ConsentPanel.tsx";
+export { RunPanel } from "./RunPanel.tsx";
+export { AiError } from "./AiError.tsx";
+export { useAiStatus, type AiStatus, type AiPhase } from "./status.ts";
+export { useAiStore } from "./store.ts";
+export { startLabeling, cancelLabeling, isLabeling, estimateRun, saveChoice, saveFocus, ConsentRequired, buildJobConfig, TASK_ID, type StartOptions, type RunSummary } from "./run.ts";
+export { detectOllama, testConnection, type OllamaState } from "./detect.ts";
+export { pullModel, PullTracker, type PullProgress } from "./pull.ts";
+export { saveKey, removeKey, keyHint, readKey, looksLikeKey } from "./keys.ts";
+export { FileLabelCache, parseCache, cacheLine } from "./label-cache.ts";
+export { attachLlmHost, ensureLlmHost, accountLabelCache, labelCachePath, HOST_MARK } from "./host.ts";
+export { choiceOf, secretNameFor, isLocalChoice, hostLabel, servicePresets, type AiChoice } from "./config.ts";
+export { loadAiPrefs, saveAiPrefs, setPrices } from "./prefs.ts";

@@ -75,14 +75,17 @@ def need_analysis() -> Analysis | None:
     return a
 
 
-def analysis_client() -> EmbeddingClient:
-    """The client the current analysis was computed with; queries must use the same one."""
+def embedder_kind() -> EmbedderKind:
+    """The embedder of the current analysis, else the one picked on the Load page."""
     a = analysis()
     if a is not None:
-        kind = EmbedderKind.OFFLINE if a.embedder_name.startswith("offline") else EmbedderKind.E5
-    else:
-        kind = EmbedderKind(st.session_state.get("embedder_kind", EmbedderKind.E5.value))
-    return resources.embedding_client(kind)
+        return EmbedderKind.OFFLINE if a.embedder_name.startswith("offline") else EmbedderKind.E5
+    return EmbedderKind(st.session_state.get("embedder_kind", EmbedderKind.E5.value))
+
+
+def analysis_client() -> EmbeddingClient:
+    """The client the current analysis was computed with; queries must use the same one."""
+    return resources.embedding_client(embedder_kind())
 
 
 def tau_delta() -> tuple[float, float]:
@@ -113,6 +116,7 @@ def current_view() -> CategoryView | None:
             merges=r.merges,
             rejected=r.rejected,
             centered=r.centered,
+            topic_vectors=resources.topic_vectors(embedder_kind()),
         )
         st.session_state.view_key = key
     view: CategoryView = st.session_state.view

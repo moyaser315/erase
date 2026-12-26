@@ -16,6 +16,7 @@ from erase_proto.services.embedding_service import EmbeddingService
 from erase_proto.services.label_service import LabelService
 from erase_proto.services.scoring_service import ScoringService
 from erase_proto.services.text_service import TextService
+from erase_proto.services.topic_naming_service import TopicNamingService
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,7 @@ class AnalysisService:
         centering = CenteringService.language_means(raw, langs, clustering.center_min_group)
         centered = CenteringService.center_vectors(raw, langs, centering)
         logger.info(f"Embedded {len(posts)} posts with {client.name}")
+        sample = ClusteringService.sample_rows(len(posts), clustering.sample_cap)
         return Analysis(
             archive=archive,
             embedder_name=client.name,
@@ -46,7 +48,8 @@ class AnalysisService:
             embeddings=raw,
             centering=centering,
             centered=centered,
-            tree=ClusteringService.build_linkage(centered),
+            tree=ClusteringService.build_linkage(centered if sample is None else centered[sample]),
+            sample_rows=sample,
         )
 
     @staticmethod
@@ -55,8 +58,17 @@ class AnalysisService:
         if centered:
             return analysis.tree
         if analysis.raw_tree is None:
-            analysis.raw_tree = ClusteringService.build_linkage(analysis.embeddings)
+            raw = analysis.embeddings
+            analysis.raw_tree = ClusteringService.build_linkage(
+                raw if analysis.sample_rows is None else raw[analysis.sample_rows]
+            )
         return analysis.raw_tree
+
+    @staticmethod
+    def cut_rows(analysis: Analysis, k: int, centered: bool = True) -> IntVector:
+        """Category per embedded row at k (rows outside the sample join the nearest centroid)."""
+        tree = AnalysisService.tree_for(analysis, centered)
+        return ClusteringService.cut_all(tree, analysis.vectors(centered), analysis.sample_rows, k)
 
     @staticmethod
     def apply_merges(rows: IntVector, merges: Mapping[int, int]) -> IntVector:
@@ -82,9 +94,10 @@ class AnalysisService:
         merges: Mapping[int, int] | None = None,
         rejected: Iterable[int] = (),
         centered: bool = True,
+        topic_vectors: FloatMatrix | None = None,
     ) -> CategoryView:
-        """Cut at k, apply merges, label each category and score every post."""
-        rows = ClusteringService.cut(AnalysisService.tree_for(analysis, centered), analysis.n, k)
+        """Cut at k, apply merges, label each category, score every post and name each by its built-in topic."""
+        rows = AnalysisService.cut_rows(analysis, k, centered)
         groups = AnalysisService.apply_merges(rows, merges or {})
         group_ids = sorted(set(groups.tolist()))
         texts = [p.clean_text for p in analysis.embedded_posts()]
@@ -99,6 +112,11 @@ class AnalysisService:
             labels=labels,
             scores=scores,
             primary_rows=ScoringService.primary(scores),
+            topics=(
+                {}
+                if topic_vectors is None
+                else TopicNamingService.category_topics(analysis.embeddings, groups, topic_vectors)
+            ),
         )
 
     @staticmethod

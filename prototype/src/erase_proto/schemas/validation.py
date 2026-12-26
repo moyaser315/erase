@@ -25,6 +25,7 @@ LabelDescription = Annotated[
 
 _X_ID: TypeAdapter[str] = TypeAdapter(XId)
 _X_HANDLE: TypeAdapter[str] = TypeAdapter(XHandle)
+_LABEL_NAME: TypeAdapter[str] = TypeAdapter(LabelName)
 
 
 def is_x_id(value: str) -> bool:
@@ -35,6 +36,11 @@ def is_x_id(value: str) -> bool:
 def is_x_handle(value: str) -> bool:
     """True when the value is a valid XHandle, for checks outside a model."""
     return _valid(_X_HANDLE, value)
+
+
+def is_label_name(value: str) -> bool:
+    """True when the value is a valid LabelName once stripped, for checks outside a model."""
+    return _valid(_LABEL_NAME, value.strip())
 
 
 def is_loopback_host(host: str) -> bool:

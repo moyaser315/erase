@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+/* Tailwind scans the UI package; the desktop and dev entries add this file's folder as a source. */
+@source "./";
+
+/*
+ * Light and dark are chosen with `data-theme` on <html> (see theme/preference.ts). The values below repeat
+ * theme/modes.ts; theme.test.ts fails if they drift. Without the attribute (first paint before JS) the OS decides.
+ */
+@theme {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-post: "Inter Variable", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-keep: var(--keep);
+  --color-borderline: var(--borderline);
+  --color-danger: var(--danger);
+  --color-muted-x: var(--line-strong);
+  --color-ring: var(--ring);
+
+  --radius-card: 14px;
+  --radius-control: 10px;
+
+  --shadow-xs: var(--shadow-xs-v);
+  --shadow-sm: var(--shadow-sm-v);
+  --shadow-md: var(--shadow-md-v);
+  --shadow-lg: var(--shadow-lg-v);
+  --shadow-xl: var(--shadow-xl-v);
+
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-in: fade-in 160ms ease-out;
+}
+
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #eff0f3;
+  --fg: #14161b;
+  --fg-muted: #585e6e;
+  --line: #e1e3e8;
+  --line-strong: #7a7f8e;
+  --accent: #4f46e5;
+  --accent-text: #4338ca;
+  --keep: #0b7a55;
+  --keep-text: #0b7a55;
+  --borderline: #b45309;
+  --borderline-text: #9a4308;
+  --danger: #d1242f;
+  --danger-text: #c21f2a;
+  --ring: #4f46e5;
+  --overlay: rgb(20 22 27 / 0.45);
+  --shadow-xs-v: 0 1px 2px rgb(20 22 27 / 0.05);
+  --shadow-sm-v: 0 1px 2px rgb(20 22 27 / 0.06), 0 1px 3px rgb(20 22 27 / 0.06);
+  --shadow-md-v: 0 2px 4px rgb(20 22 27 / 0.05), 0 6px 16px rgb(20 22 27 / 0.08);
+  --shadow-lg-v: 0 4px 8px rgb(20 22 27 / 0.05), 0 12px 28px rgb(20 22 27 / 0.1);
+  --shadow-xl-v: 0 8px 16px rgb(20 22 27 / 0.08), 0 24px 56px rgb(20 22 27 / 0.16);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d0e11;
+  --surface: #15171b;
+  --surface-2: #1d1f25;
+  --fg: #ecedf0;
+  --fg-muted: #a0a5b1;
+  --line: #272a31;
+  --line-strong: #6b7180;
+  --accent: #5b58e6;
+  --accent-text: #a5a8ff;
+  --keep: #0f8559;
+  --keep-text: #4fd6a2;
+  --borderline: #b45309;
+  --borderline-text: #f2b25c;
+  --danger: #d42f3b;
+  --danger-text: #ff8a91;
+  --ring: #a5a8ff;
+  --overlay: rgb(0 0 0 / 0.62);
+  /* Dark surfaces do not cast visible shadows: a hairline highlight and a soft dark halo instead. */
+  --shadow-xs-v: 0 0 0 1px rgb(255 255 255 / 0.03);
+  --shadow-sm-v: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md-v: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 18px rgb(0 0 0 / 0.45);
+  --shadow-lg-v: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-xl-v: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 64px rgb(0 0 0 / 0.65);
+  color-scheme: dark;
+}
+
+/* Before the theme script runs (or if it never does), follow the OS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0d0e11;
+    --surface: #15171b;
+    --surface-2: #1d1f25;
+    --fg: #ecedf0;
+    --fg-muted: #a0a5b1;
+    --line: #272a31;
+    --line-strong: #6b7180;
+    --accent: #5b58e6;
+    --accent-text: #a5a8ff;
+    --keep: #0f8559;
+    --keep-text: #4fd6a2;
+    --borderline: #b45309;
+    --borderline-text: #f2b25c;
+    --danger: #d42f3b;
+    --danger-text: #ff8a91;
+    --ring: #a5a8ff;
+    --overlay: rgb(0 0 0 / 0.62);
+    color-scheme: dark;
+  }
+}
+
+/*
+ * Accent, green, amber and red double as fills (white text on top) and as text. On dark surfaces the text
+ * version has to be lighter than the fill, so text utilities read the `*-text` variables.
+ */
+.text-accent,
+.hover\:text-accent:hover,
+.group:hover .group-hover\:text-accent {
+  color: var(--accent-text);
+}
+.text-keep {
+  color: var(--keep-text);
+}
+.text-borderline {
+  color: var(--borderline-text);
+}
+.text-danger,
+.hover\:text-danger:hover {
+  color: var(--danger-text);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss03";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
+}
+
+/* Arabic needs more air between lines than Latin. */
+.font-post:dir(rtl) {
+  line-height: 1.85;
+}
+:lang(ar) {
+  line-height: 1.75;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Quiet scrollbars that match the theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg-muted) 40%, transparent) transparent;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+/* A screen fades in once; screens opt in with this class (the shell does it for them). */
+.screen-enter {
+  animation: slide-up 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

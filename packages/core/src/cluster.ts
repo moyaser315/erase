@@ -1,4 +1,5 @@
 import { CoreError } from "./errors.ts";
+import { DEFAULTS } from "./resources.ts";
 import type { Linkage } from "./types.ts";
 
 export type DistancePrecision = "float32" | "float64";
@@ -28,19 +29,38 @@ export function euclideanDistances(
   let idx = 0;
   for (let i = 0; i < n; i++) {
     const oi = i * dim;
-    for (let j = i + 1; j < n; j++) {
+    let j = i + 1;
+    // Four pairs at once: four independent running sums hide the add latency. Each pair is
+    // still summed strictly in dimension order, so every distance is bit-identical.
+    for (; j + 3 < n; j += 4) {
+      const o0 = j * dim;
+      const o1 = o0 + dim;
+      const o2 = o1 + dim;
+      const o3 = o2 + dim;
+      let s0 = 0;
+      let s1 = 0;
+      let s2 = 0;
+      let s3 = 0;
+      for (let d = 0; d < dim; d++) {
+        const xi = X[oi + d]!;
+        const e0 = xi - X[o0 + d]!;
+        const e1 = xi - X[o1 + d]!;
+        const e2 = xi - X[o2 + d]!;
+        const e3 = xi - X[o3 + d]!;
+        s0 += e0 * e0;
+        s1 += e1 * e1;
+        s2 += e2 * e2;
+        s3 += e3 * e3;
+      }
+      D[idx++] = Math.sqrt(s0);
+      D[idx++] = Math.sqrt(s1);
+      D[idx++] = Math.sqrt(s2);
+      D[idx++] = Math.sqrt(s3);
+    }
+    for (; j < n; j++) {
       const oj = j * dim;
       let sum = 0;
-      let d = 0;
-      // Unrolled by 4, still summed strictly left to right like scipy (same rounding).
-      for (; d + 3 < dim; d += 4) {
-        const d0 = X[oi + d]! - X[oj + d]!;
-        const d1 = X[oi + d + 1]! - X[oj + d + 1]!;
-        const d2 = X[oi + d + 2]! - X[oj + d + 2]!;
-        const d3 = X[oi + d + 3]! - X[oj + d + 3]!;
-        sum = sum + d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3;
-      }
-      for (; d < dim; d++) {
+      for (let d = 0; d < dim; d++) {
         const diff = X[oi + d]! - X[oj + d]!;
         sum += diff * diff;
       }
@@ -163,6 +183,82 @@ export function wardLinkage(D: DistanceMatrix, n: number): Linkage {
   return { n, z };
 }
 
+/** Most posts Ward clustering runs on (defaults.json `cluster_sample_cap`); bigger archives are sampled. */
+export const DEFAULT_CLUSTER_CAP = DEFAULTS.cluster_sample_cap;
+
+/**
+ * Rows Ward runs on (spec "Clustering above the cap"): `null` (all rows) when n <= cap, else `cap`
+ * evenly spaced rows `floor(s * n / cap)`, ascending. Integer arithmetic only, no RNG.
+ */
+export function clusterSample(n: number, cap: number = DEFAULT_CLUSTER_CAP): Int32Array | null {
+  if (n <= cap) return null;
+  const out = new Int32Array(cap);
+  for (let s = 0; s < cap; s++) out[s] = Math.floor((s * n) / cap);
+  return out;
+}
+
+/**
+ * Category of every row when the tree covers only `sample` rows: sample rows keep their cluster
+ * (`sampleLabels`, from `cutTree`), each other row joins the cluster with the nearest centroid
+ * (mean of the sample members, summed in row order; squared Euclidean distance summed in dimension
+ * order in float64; ties go to the lowest id). Renumbered by size over all rows.
+ */
+export function joinByCentroid(
+  vectors: Float32Array | Float64Array,
+  dim: number,
+  sample: Int32Array,
+  sampleLabels: Int32Array,
+): Int32Array {
+  const n = Math.floor(vectors.length / dim);
+  let count = 0;
+  for (const c of sampleLabels) count = Math.max(count, c + 1);
+  const centroids = new Float64Array(count * dim);
+  const sizes = new Float64Array(count);
+  for (let s = 0; s < sample.length; s++) {
+    const c = sampleLabels[s]!;
+    const o = sample[s]! * dim;
+    const co = c * dim;
+    for (let d = 0; d < dim; d++) centroids[co + d] = centroids[co + d]! + vectors[o + d]!;
+    sizes[c]!++;
+  }
+  for (let c = 0; c < count; c++) for (let d = 0; d < dim; d++) centroids[c * dim + d] = centroids[c * dim + d]! / sizes[c]!;
+  const labels = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const o = i * dim;
+    let best = 0;
+    let bestDistance = Infinity;
+    for (let c = 0; c < count; c++) {
+      const co = c * dim;
+      let sum = 0;
+      for (let d = 0; d < dim; d++) {
+        const diff = vectors[o + d]! - centroids[co + d]!;
+        sum += diff * diff;
+      }
+      if (sum < bestDistance) {
+        bestDistance = sum;
+        best = c;
+      }
+    }
+    labels[i] = best;
+  }
+  sample.forEach((row, s) => {
+    labels[row] = sampleLabels[s]!;
+  });
+  return renumberBySize(labels);
+}
+
+/** Category per row at k: `cutTree` on the whole tree, or on the sample plus `joinByCentroid`. */
+export function cutAll(
+  linkage: Linkage,
+  k: number,
+  vectors: Float32Array | Float64Array,
+  dim: number,
+  sample: Int32Array | null | undefined,
+): Int32Array {
+  const cut = cutTree(linkage, k);
+  return sample ? joinByCentroid(vectors, dim, sample, cut) : cut;
+}
+
 export interface BuildLinkageOptions {
   /** Storage for the distance matrix. Default float32. */
   precision?: DistancePrecision;
@@ -194,7 +290,7 @@ export function checkLinkageSize(n: number, dim: number, options: BuildLinkageOp
   }
 }
 
-/** Ward merge tree over row vectors (Euclidean distance). Checks the memory it needs before allocating. */
+/** Ward merge tree over row vectors (Euclidean distance). Checks the memory it needs before allocating. Callers with more than the cap sample first (`clusterSample`). */
 export function buildLinkage(
   vectors: Float32Array | Float64Array,
   dim: number,

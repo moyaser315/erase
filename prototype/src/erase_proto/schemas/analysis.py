@@ -54,9 +54,13 @@ class Analysis(BaseModel):
     embeddings: Annotated[Float32Matrix, Field(description="Raw model output, one row per embedded post")]
     centering: Annotated[Centering, Field(description="Per-language means")]
     centered: Annotated[FloatMatrix, Field(description="Language-centered, normalized vectors")]
-    tree: Annotated[FloatMatrix, Field(description="scipy linkage over the centered vectors")]
+    tree: Annotated[FloatMatrix, Field(description="scipy linkage over the centered vectors of the sample rows")]
     raw_tree: Annotated[
         FloatMatrix | None, Field(description="Linkage over raw vectors, built on first use for comparison")
+    ] = None
+    sample_rows: Annotated[
+        IntVector | None,
+        Field(description="Embedded rows the tree was built on, ascending; None when it covers every row"),
     ] = None
 
     @property
@@ -84,6 +88,9 @@ class CategoryView(BaseModel):
     labels: Annotated[dict[int, list[str]], Field(description="Top terms per category")]
     scores: Annotated[list[PostScores], Field(description="Scores per embedded row, after rejections")]
     primary_rows: Annotated[list[int], Field(description="Primary category per embedded row, -1 when none")]
+    topics: Annotated[
+        dict[int, int], Field(description="Built-in topic index per category after merges; empty without topics")
+    ] = {}
 
     def sizes(self) -> dict[int, int]:
         out = dict.fromkeys(self.group_ids, 0)

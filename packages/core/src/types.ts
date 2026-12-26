@@ -33,37 +33,6 @@ export interface Like {
   expanded_url: string | null;
 }
 
-/** Account info. `email` is never read or kept. */
-export interface Account {
-  account_id: string;
-  username: string;
-  display_name: string | null;
-  created_at: string | null;
-  created_via: string | null;
-}
-
-/** An original `{ "tweet": {...} }` wrapper object, kept untouched for exports. */
-export interface RawTweet {
-  /** Archive-relative path of the file it came from, e.g. `data/tweets-part1.js`. */
-  file: string;
-  /** Position inside that file. */
-  index: number;
-  id: string;
-  wrapper: unknown;
-}
-
-export interface Archive {
-  /** Normalized posts, sorted by created_at, then id. */
-  posts: Post[];
-  /** Original wrappers in original file order (part0, part1, ...). */
-  rawTweets: RawTweet[];
-  likes: Like[];
-  account: Account | null;
-  deleted: DeletedPost[];
-  /** Tweet files that were read, in order. */
-  tweetFiles: string[];
-}
-
 /** Per-post category list: `[category_id, similarity]`, best first. */
 export type ScoreList = Array<[number, number]>;
 

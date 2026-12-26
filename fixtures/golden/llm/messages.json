@@ -1,0 +1,163 @@
+{
+  "post_ids": [
+    "963875699969076268",
+    "986404089820877012",
+    "949588777757008272",
+    "1103060031656083711",
+    "964027388955752770",
+    "985632666009496518",
+    "1141096638547681753",
+    "1278715480740465674"
+  ],
+  "items": [
+    {
+      "kind": "post",
+      "text": "قعدت أدور على الريموت نص ساعة وطلع في إيدي، عزومة عند جدتي = 7 أطباق شاورما وزعل لو مكملتش",
+      "context": null
+    },
+    {
+      "kind": "post",
+      "text": "الماتش ده لازم يتشاف تاني، 0-0 في آخر عشر دقايق",
+      "context": null
+    },
+    {
+      "kind": "reply",
+      "text": "rabena yesta7mel 3anna w yesahel 3alena. ya rab rayya7 2loobna",
+      "context": null
+    },
+    {
+      "kind": "repost",
+      "text": "ya3ni ana w el kanaba 3ala2a mostakera",
+      "context": null
+    },
+    {
+      "kind": "repost",
+      "text": "Me: I'll just buy one thing. Also me: 2 bags. Every time I start a diet someone orders pizza",
+      "context": null
+    },
+    {
+      "kind": "post",
+      "text": "Sleep > everything else, no debate Mom asking what I do on my phone all day. Me: research. The research: memes. Looked for the remote for 30 minutes. It was in my hand #mood #Cairo",
+      "context": null
+    },
+    {
+      "kind": "reply",
+      "text": "الإجازة خلصت بسرعة كده ليه؟ الترم بيبدأ السبت الجاي",
+      "context": "ثريد: نصايح لأي حد داخل الكلية السنة دي 👇"
+    },
+    {
+      "kind": "reply",
+      "text": "خلصت البروجكت الداتابيز الحمد لله، مش هقول حليت إزاي",
+      "context": "حكاية يوم امتحان البرمجة الشيئية، ثريد 👇"
+    }
+  ],
+  "batch_message": "[{\"n\": 1, \"kind\": \"post\", \"text\": \"قعدت أدور على الريموت نص ساعة وطلع في إيدي، عزومة عند جدتي = 7 أطباق شاورما وزعل لو مكملتش\"}, {\"n\": 2, \"kind\": \"post\", \"text\": \"الماتش ده لازم يتشاف تاني، 0-0 في آخر عشر دقايق\"}, {\"n\": 3, \"kind\": \"reply\", \"text\": \"rabena yesta7mel 3anna w yesahel 3alena. ya rab rayya7 2loobna\"}, {\"n\": 4, \"kind\": \"repost\", \"text\": \"ya3ni ana w el kanaba 3ala2a mostakera\"}, {\"n\": 5, \"kind\": \"repost\", \"text\": \"Me: I'll just buy one thing. Also me: 2 bags. Every time I start a diet someone orders pizza\"}, {\"n\": 6, \"kind\": \"post\", \"text\": \"Sleep > everything else, no debate Mom asking what I do on my phone all day. Me: research. The research: memes. Looked for the remote for 30 minutes. It was in my hand #mood #Cairo\"}, {\"n\": 7, \"kind\": \"reply\", \"text\": \"الإجازة خلصت بسرعة كده ليه؟ الترم بيبدأ السبت الجاي\", \"context\": \"ثريد: نصايح لأي حد داخل الكلية السنة دي 👇\"}, {\"n\": 8, \"kind\": \"reply\", \"text\": \"خلصت البروجكت الداتابيز الحمد لله، مش هقول حليت إزاي\", \"context\": \"حكاية يوم امتحان البرمجة الشيئية، ثريد 👇\"}]",
+  "naming_message": "{\"posts\": [\"rabena yesta7mel 3anna w yesahel 3alena. ya rab rayya7 2loobna\", \"Sleep > everything else, no debate Mom asking what I do on my phone all day. Me: research. The research: memes. Looked for the remote for 30 minutes. It was in my hand #mood #Cairo\", \"تيم البروجكت اختفى تاني، أنا اللي هعمل كل حاجة زي كل مرة\", \"ماما: إنت بتعمل إيه طول اليوم على الموبايل؟ أنا: شغل. الشغل: ميمز\", \"Uber said 2 minutes. It's been 20\", \"ya3ni ana w el kanaba 3ala2a mostakera\", \"النوم > أي حاجة تانية في الدنيا\", \"الإجازة خلصت بسرعة كده ليه؟ الترم بيبدأ السبت الجاي\", \"الدكتور بيقول الـ quiz سهل، trust issues بقى\", \"el microbas we2ef fe nos el taree2 w el sawa2 nezel yeshtery shay\"]}",
+  "groups": [
+    {
+      "id": 0,
+      "post_ids": [
+        "949588777757008272",
+        "985632666009496518",
+        "1041702336155760906",
+        "1074335759819206621",
+        "1088336419410233776",
+        "1103060031656083711",
+        "1134847811736860059",
+        "1141096638547681753",
+        "1159141728990470346",
+        "1198597902115152413"
+      ],
+      "samples": [
+        "rabena yesta7mel 3anna w yesahel 3alena. ya rab rayya7 2loobna",
+        "Sleep > everything else, no debate Mom asking what I do on my phone all day. Me: research. The research: memes. Looked for the remote for 30 minutes. It was in my hand #mood #Cairo",
+        "تيم البروجكت اختفى تاني، أنا اللي هعمل كل حاجة زي كل مرة",
+        "ماما: إنت بتعمل إيه طول اليوم على الموبايل؟ أنا: شغل. الشغل: ميمز",
+        "Uber said 2 minutes. It's been 20",
+        "ya3ni ana w el kanaba 3ala2a mostakera",
+        "النوم > أي حاجة تانية في الدنيا",
+        "الإجازة خلصت بسرعة كده ليه؟ الترم بيبدأ السبت الجاي",
+        "الدكتور بيقول الـ quiz سهل، trust issues بقى",
+        "el microbas we2ef fe nos el taree2 w el sawa2 nezel yeshtery shay"
+      ]
+    },
+    {
+      "id": 1,
+      "post_ids": [
+        "963875699969076268",
+        "986404089820877012",
+        "1065669064579951659",
+        "1080134053848462825",
+        "1091657709695798488",
+        "1111270043900523519",
+        "1140666934167795981",
+        "1153236218947380063",
+        "1176194757673083182",
+        "1199760984968992092"
+      ],
+      "samples": [
+        "قعدت أدور على الريموت نص ساعة وطلع في إيدي، عزومة عند جدتي = 7 أطباق شاورما وزعل لو مكملتش",
+        "الماتش ده لازم يتشاف تاني، 0-0 في آخر عشر دقايق",
+        "Lab report due at midnight, it's 11:40, we ball 😂",
+        "الشغل على أبلكيشن طقس علمني أكتر من أي كورس أخدته، أول مرة الكود يشتغل من أول مرة، أكيد في حاجة غلط",
+        "سمعت قرآن في الطريق وأنا راجع وحسيت براحة غريبة ❤️",
+        "Hot take: Python is overrated for small projects 🦀",
+        "الدكتور بتاع هندسة البرمجيات بيشرح كأننا عارفين كل حاجة من الأول",
+        "فاكر يا @rana_eg372 لما اتزنقنا في المطر قدام محل فول وطعمية؟",
+        "الترم ده تقيل بشكل مش طبيعي، 5 مواد عملي في نفس الأسبوع، الامتحانات خلصت!! أول مرة أنام من غير ما أحلم بـنظم التشغيل",
+        "سمعت قرآن في الطريق وأنا راجع وحسيت براحة غريبة"
+      ]
+    },
+    {
+      "id": 2,
+      "post_ids": [
+        "964027388955752770",
+        "995043203753553420",
+        "1068073041889102609",
+        "1083993124354037415",
+        "1098233864291120148",
+        "1127711580105596741",
+        "1141096201312174129",
+        "1156626322235928458",
+        "1196941870947829926",
+        "1206318185873408363"
+      ],
+      "samples": [
+        "Me: I'll just buy one thing. Also me: 2 bags. Every time I start a diet someone orders pizza",
+        "يوم الجمعة: أكثروا من الصلاة على النبي ﷺ جمعة مباركة، لا تنسوا سورة الكهف والدعاء في الساعة الأخيرة، لا تنسوا قراءة سورة الكهف اليوم 🤲",
+        "التشكيلة النهاردة غريبة جدا، المدرب بيجرب فينا، المنتخب لازم يكسب الماتش ده، مفيش حل تاني، لعبت كورة مع صحابي النهاردة…",
+        "تيم البروجكت اختفى تاني، أنا اللي هعمل كل حاجة زي كل مرة السكشن اتلغى بعد ما وصلت الكلية بنص ساعة، شكرا يا جامعة",
+        "النوم ده رياضتي المفضلة 😭",
+        "النوم ده رياضتي المفضلة #مصر",
+        "ثريد: نصايح لأي حد داخل الكلية السنة دي 👇",
+        "أداء رائع من الزمالك في الدوري هذا الموسم، الروح القتالية كانت حاضرة رغم الخسارة",
+        "عزومة عند جدتي = 5 أطباق ملوخية وزعل لو مكملتش، أنا: هشتري حاجة واحدة بس. أنا بعد ساعة: 7 شنط 💀",
+        "#Python"
+      ]
+    }
+  ],
+  "taxonomy_listing": "Groups (id: name, size, description):\n0: Football (10 posts) - Posts about football.\n1: الذكاء الاصطناعي (10 posts) - Posts about الذكاء الاصطناعي.\n2: Daily life (10 posts) - Posts about daily life. [incoherent]",
+  "named_groups": [
+    {
+      "id": 0,
+      "size": 10,
+      "name": "Football",
+      "description": "Posts about football.",
+      "coherent": true
+    },
+    {
+      "id": 1,
+      "size": 10,
+      "name": "الذكاء الاصطناعي",
+      "description": "Posts about الذكاء الاصطناعي.",
+      "coherent": true
+    },
+    {
+      "id": 2,
+      "size": 10,
+      "name": "Daily life",
+      "description": "Posts about daily life.",
+      "coherent": false
+    }
+  ]
+}

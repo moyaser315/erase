@@ -20,8 +20,16 @@ export interface Defaults {
   delta: number;
   top_terms: number;
   era_min_posts: number;
+  /** Share of a quarter's counted posts the leading topic needs for the quarter to count toward an era. */
+  era_min_share: number;
+  /** Quarters without a clear lead an era may bridge. */
+  era_max_gap: number;
+  /** Fewest calendar quarters an era spans. */
+  era_min_quarters: number;
   /** Smallest lang_class group that gets its own centering mean. */
   center_min_group: number;
+  /** Most posts Ward clustering runs on; the rest join the nearest cluster centroid. */
+  cluster_sample_cap: number;
 }
 
 export const DEFAULTS: Readonly<Defaults> = Object.freeze({
@@ -37,7 +45,11 @@ export const DEFAULTS: Readonly<Defaults> = Object.freeze({
   delta: defaultsJson.delta,
   top_terms: defaultsJson.top_terms,
   era_min_posts: defaultsJson.era_min_posts,
+  era_min_share: defaultsJson.era_min_share,
+  era_max_gap: defaultsJson.era_max_gap,
+  era_min_quarters: defaultsJson.era_min_quarters,
   center_min_group: defaultsJson.center_min_group,
+  cluster_sample_cap: defaultsJson.cluster_sample_cap,
 });
 
 export const ARABIZI_WORDS: readonly string[] = arabiziJson;

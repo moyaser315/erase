@@ -50,6 +50,9 @@ class ClusteringSettings(SettingsGroup):
     center_min_group: Annotated[
         int, Field(ge=1, description="Smallest language group that gets its own mean; smaller ones use the global mean")
     ]
+    sample_cap: Annotated[
+        int, Field(ge=2, description="Most posts Ward clustering runs on; the rest join by nearest centroid")
+    ]
     top_terms: Annotated[int, Field(ge=1, description="c-TF-IDF terms kept per category")]
     hdbscan_min_cluster_size: Annotated[int, Field(ge=2, description="Default HDBSCAN min cluster size")] = 5
 
@@ -65,6 +68,9 @@ class InsightsSettings(SettingsGroup):
     """Eras and vocabulary drift."""
 
     era_min_posts: Annotated[int, Field(ge=1, description="Quarters with fewer posts are skipped. From defaults.json")]
+    era_min_share: Annotated[float, Field(gt=0, le=1, description="Share a quarter's lead category needs")]
+    era_max_gap: Annotated[int, Field(ge=0, description="Non-qualifying quarters an era may bridge")]
+    era_min_quarters: Annotated[int, Field(ge=1, description="Calendar quarters an era must span")]
     drift_top_n: Annotated[int, Field(ge=1, description="Rising and falling terms reported")] = 20
     drift_min_count: Annotated[int, Field(ge=1, description="Minimum occurrences overall for a drift term")] = 3
 
@@ -85,7 +91,6 @@ class ServerSettings(SettingsGroup):
     address: Annotated[
         str, Field(min_length=1, description="Interface the app listens on. Anything but localhost exposes the app")
     ] = "localhost"
-    gather_usage_stats: Annotated[bool, Field(description="Streamlit's usage statistics. Off: nothing is sent")] = False
 
 
 class SecretSettings(SettingsGroup):

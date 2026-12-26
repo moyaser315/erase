@@ -1,6 +1,7 @@
 from erase_proto.enums.post import LangClass, PostKind
 from erase_proto.schemas.archive import Post
 from erase_proto.schemas.insights import CategoryShare, Era
+from erase_proto.schemas.settings import InsightsSettings
 from erase_proto.schemas.text import Lexicon
 from erase_proto.services.insights_service import InsightsService
 
@@ -41,28 +42,77 @@ def test_quarter() -> None:
     assert InsightsService.quarter("2021-12-01T00:00:00Z") == "2021Q4"
 
 
-def test_eras_merge_skip_and_ties() -> None:
-    spec = (
-        [("2020-01-10", 0)] * 5
-        + [("2020-04-10", 1)] * 3  # skipped: fewer than 5 posts
-        + [("2020-07-10", 0)] * 3
-        + [("2020-08-10", 1)] * 3  # tie 3-3 -> lower id (0)
-        + [("2020-10-10", 2)] * 5
-        + [("2021-01-10", 2)] * 4
-        + [("2021-02-10", 0)] * 1
-        + [("2021-02-11", -1)] * 9  # no-text posts never count
-    )
+ERAS = InsightsSettings(era_min_posts=3, era_min_share=0.5, era_max_gap=1, era_min_quarters=2)
+
+
+def _eras(spec: list[tuple[str, int]], settings: InsightsSettings = ERAS) -> list[Era]:
     posts, primary = _posts(spec)
-    assert InsightsService.eras(posts, primary, min_posts=5) == [
-        Era(start="2020Q1", end="2020Q3", category=0, share=round(8 / 11, 6)),
-        Era(start="2020Q4", end="2021Q1", category=2, share=0.9),
+    return InsightsService.eras(posts, primary, settings)
+
+
+def test_eras_bridge_a_gap_but_not_a_longer_one() -> None:
+    bridged = [("2020-01-10", 0)] * 4 + [("2020-07-10", 0)] * 4  # 2020Q2 has no posts at all
+    assert _eras(bridged) == [Era(start="2020Q1", end="2020Q3", category=0, share=1.0)]
+    assert _eras(bridged, ERAS.model_copy(update={"era_max_gap": 0})) == []
+    too_far = [("2020-01-10", 0)] * 4 + [("2020-10-10", 0)] * 4  # two empty quarters between
+    assert _eras(too_far) == []
+
+
+def test_eras_end_at_the_last_qualifying_quarter() -> None:
+    spec = (
+        [("2020-01-10", 0)] * 4
+        + [("2020-01-11", 1)]  # 2020Q1: 4 of 5
+        + [("2020-04-10", 0), ("2020-04-11", 1), ("2020-04-12", 2)]  # 2020Q2: lead share 1/3, bridged
+        + [("2020-07-10", 0)] * 3  # 2020Q3: 3 of 3
+        + [("2020-10-10", 0)]  # 2020Q4: too few posts; the gap runs out, the era stays at Q3
+    )
+    assert _eras(spec) == [Era(start="2020Q1", end="2020Q3", category=0, share=round(8 / 11, 6))]
+
+
+def test_a_different_clear_leader_ends_a_run() -> None:
+    spec = [("2020-01-10", 0)] * 4 + [("2020-04-10", 0)] * 4 + [("2020-07-10", 1)] * 4 + [("2020-10-10", 1)] * 4
+    assert _eras(spec) == [
+        Era(start="2020Q1", end="2020Q2", category=0, share=1.0),
+        Era(start="2020Q3", end="2020Q4", category=1, share=1.0),
     ]
 
 
-def test_eras_sort_quarters_chronologically() -> None:
-    posts, primary = _posts([("2019-11-01", 1)] * 5 + [("2020-02-01", 1)] * 5 + [("2010-01-01", 0)] * 5)
-    out = InsightsService.eras(posts, primary, min_posts=5)
-    assert [(e.start, e.end, e.category) for e in out] == [("2010Q1", "2010Q1", 0), ("2019Q4", "2020Q1", 1)]
+def test_a_quarter_without_a_clear_lead_does_not_qualify() -> None:
+    # 2 of 5 = 0.4 < 0.5: nothing qualifies, so no era; at 0.4 the same data does.
+    spec = [("2020-01-10", 0)] * 2 + [("2020-01-11", 1)] * 2 + [("2020-01-12", 2)]
+    spec += [("2020-04-10", 0)] * 2 + [("2020-04-11", 1)] * 2 + [("2020-04-12", 2)]
+    assert _eras(spec) == []
+    assert _eras(spec, ERAS.model_copy(update={"era_min_share": 0.4})) == [
+        Era(start="2020Q1", end="2020Q2", category=0, share=0.4)
+    ]
+
+
+def test_eras_need_the_minimum_quarters_and_posts() -> None:
+    one_quarter = [("2020-01-10", 0)] * 9
+    assert _eras(one_quarter) == []
+    assert _eras(one_quarter, ERAS.model_copy(update={"era_min_quarters": 1})) == [
+        Era(start="2020Q1", end="2020Q1", category=0, share=1.0)
+    ]
+    thin = [("2020-01-10", 0)] * 2 + [("2020-04-10", 0)] * 2  # under era_min_posts each
+    assert _eras(thin) == []
+
+
+def test_era_share_counts_every_counted_post_in_its_quarters_and_ignores_uncounted() -> None:
+    spec = (
+        [("2020-01-10", 0)] * 4
+        + [("2020-01-11", 1)]  # Q1: 4 of 5
+        + [("2020-04-10", 0)]
+        + [("2020-04-11", 1)]  # Q2 has 2 posts: below era_min_posts, bridges as a gap
+        + [("2020-07-10", 0)] * 3  # Q3: 3 of 3
+        + [("2020-07-11", -1)] * 9  # not counted
+    )
+    assert _eras(spec) == [Era(start="2020Q1", end="2020Q3", category=0, share=round(8 / 10, 6))]
+
+
+def test_eras_ties_go_to_the_lower_category_and_quarters_sort_across_years() -> None:
+    spec = [("2019-11-01", 1)] * 2 + [("2019-11-02", 0)] * 2 + [("2020-02-01", 1)] * 2 + [("2020-02-02", 0)] * 2
+    assert _eras(spec) == [Era(start="2019Q4", end="2020Q1", category=0, share=0.5)]
+    assert _eras([]) == []
 
 
 def test_language_mix() -> None:

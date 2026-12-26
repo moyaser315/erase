@@ -1,0 +1,323 @@
+{
+  "group_name": {
+    "properties": {
+      "name": {
+        "description": "Specific 2 to 5 word English name of the shared topic, plain text. Never a language or platform",
+        "type": "string"
+      },
+      "description": {
+        "description": "One short English sentence on what the posts are about, plain text",
+        "type": "string"
+      },
+      "coherent": {
+        "description": "true when most of the posts share this one topic",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "name",
+      "description",
+      "coherent"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "taxonomy_3_groups_2_5": {
+    "properties": {
+      "categories": {
+        "description": "The categories",
+        "items": {
+          "properties": {
+            "name": {
+              "description": "Plain, short English topic name, 1 to 4 words",
+              "type": "string"
+            },
+            "description": {
+              "description": "One plain-text line on what belongs here",
+              "type": "string"
+            },
+            "group_ids": {
+              "description": "Ids of the groups that belong in this category",
+              "items": {
+                "enum": [
+                  0,
+                  1,
+                  2
+                ],
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "description",
+            "group_ids"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "maxItems": 5,
+        "minItems": 2,
+        "type": "array"
+      }
+    },
+    "required": [
+      "categories"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "taxonomy_1_group_1_1": {
+    "properties": {
+      "categories": {
+        "description": "The categories",
+        "items": {
+          "properties": {
+            "name": {
+              "description": "Plain, short English topic name, 1 to 4 words",
+              "type": "string"
+            },
+            "description": {
+              "description": "One plain-text line on what belongs here",
+              "type": "string"
+            },
+            "group_ids": {
+              "description": "Ids of the groups that belong in this category",
+              "items": {
+                "enum": [
+                  7
+                ],
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "name",
+            "description",
+            "group_ids"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "maxItems": 1,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "categories"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "labels_3_posts": {
+    "properties": {
+      "items": {
+        "description": "One item per post, every id once",
+        "items": {
+          "properties": {
+            "id": {
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "type": "integer"
+            },
+            "has_topic": {
+              "description": "true when the post is about something identifiable",
+              "type": "boolean"
+            },
+            "categories": {
+              "description": "1 or 2 category names, best first",
+              "items": {
+                "enum": [
+                  "AI and coding",
+                  "Football",
+                  "الإيمان والدعاء",
+                  "Daily life and humor",
+                  "No topic"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "confidence": {
+              "description": "How sure the categories are right",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "has_topic",
+            "categories",
+            "confidence"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "labels_3_posts_relevance": {
+    "properties": {
+      "items": {
+        "description": "One item per post, every id once",
+        "items": {
+          "properties": {
+            "id": {
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "type": "integer"
+            },
+            "has_topic": {
+              "description": "true when the post is about something identifiable",
+              "type": "boolean"
+            },
+            "categories": {
+              "description": "1 or 2 category names, best first",
+              "items": {
+                "enum": [
+                  "AI and coding",
+                  "Football",
+                  "الإيمان والدعاء",
+                  "Daily life and humor",
+                  "No topic"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "relevance": {
+              "description": "Fit with the account's focus",
+              "enum": [
+                "keep",
+                "borderline",
+                "off_topic"
+              ],
+              "type": "string"
+            },
+            "confidence": {
+              "description": "How sure the categories are right",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "has_topic",
+            "categories",
+            "relevance",
+            "confidence"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "labels_1_post_arabic_names": {
+    "properties": {
+      "items": {
+        "description": "One item per post, every id once",
+        "items": {
+          "properties": {
+            "id": {
+              "enum": [
+                1
+              ],
+              "type": "integer"
+            },
+            "has_topic": {
+              "description": "true when the post is about something identifiable",
+              "type": "boolean"
+            },
+            "categories": {
+              "description": "1 or 2 category names, best first",
+              "items": {
+                "enum": [
+                  "الإيمان والدعاء",
+                  "No topic"
+                ],
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "relevance": {
+              "description": "Fit with the account's focus",
+              "enum": [
+                "keep",
+                "borderline",
+                "off_topic"
+              ],
+              "type": "string"
+            },
+            "confidence": {
+              "description": "How sure the categories are right",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "has_topic",
+            "categories",
+            "relevance",
+            "confidence"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "type": "object",
+    "additionalProperties": false
+  },
+  "category_names": [
+    "AI and coding",
+    "Football",
+    "الإيمان والدعاء",
+    "Daily life and humor",
+    "No topic"
+  ]
+}

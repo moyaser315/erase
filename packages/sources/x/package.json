@@ -1,0 +1,25 @@
+{
+  "name": "@erase/source-x",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "X (Twitter) source for erase: archive importer, links, API cleanup and exports",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/testing.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@erase/core": "workspace:*",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
