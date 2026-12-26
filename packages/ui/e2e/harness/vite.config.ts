@@ -7,6 +7,8 @@ import { defineConfig } from "vite";
 // proxy (for the fake AI), a fake sign-in listener, and a platform that persists across reloads. Only used by the e2e suite.
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  // Its own pre-bundle cache: the e2e suite starts this server and the dev server at the same time.
+  cacheDir: fileURLToPath(new URL("../../node_modules/.vite-harness", import.meta.url)),
   plugins: [react(), tailwindcss()],
   worker: { format: "es" },
   clearScreen: false,

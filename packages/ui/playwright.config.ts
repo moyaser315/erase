@@ -30,8 +30,11 @@ const executablePath = process.env.CHROMIUM_PATH ?? cachedChromium();
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/support/warm-up.ts",
   timeout: 60_000,
   fullyParallel: false,
+  // Each test runs a full in-browser analysis: more than two at once starves the CPU and page loads time out.
+  workers: Number(process.env.E2E_WORKERS ?? 2),
   reporter: "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
