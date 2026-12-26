@@ -1,4 +1,4 @@
-import { CoreError, LOCAL_LLM_ORIGINS } from "@erase/core";
+import { CoreError, LOCAL_LLM_ORIGINS, startOllamaPull } from "@erase/core";
 import type { Platform } from "../../platform/types.ts";
 import { OLLAMA_URL } from "./config.ts";
 
@@ -77,13 +77,7 @@ export async function pullModel(
   options: { onProgress?: (progress: PullProgress) => void; signal?: AbortSignal } = {},
 ): Promise<void> {
   const fetcher = platform.fetcher(LOCAL_LLM_ORIGINS);
-  const response = await fetcher({
-    url: `${OLLAMA_URL}/api/pull`,
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ model, stream: true }),
-    ...(options.signal ? { signal: options.signal } : {}),
-  });
+  const response = await startOllamaPull(fetcher, model, options.signal, OLLAMA_URL);
   if (response.status !== 200) throw new CoreError("llm_request_failed", `Ollama answered ${response.status}`);
   const tracker = new PullTracker();
   for await (const raw of lines(response)) {

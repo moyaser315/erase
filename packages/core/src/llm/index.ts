@@ -1,4 +1,5 @@
 export * from "./types.ts";
+export { OLLAMA_LOCAL_URL, listOllamaModels, startOllamaPull } from "./ollama.ts";
 export {
   DEFAULT_LLM_SETTINGS,
   DEFAULT_PRESETS,

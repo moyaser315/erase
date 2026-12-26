@@ -5,6 +5,7 @@ import {
   checkConnection,
   connectionOrigin,
   createLlmClient,
+  listOllamaModels,
   resolveLlmSettings,
   type LlmCheck,
 } from "@erase/core";
@@ -29,15 +30,9 @@ export async function detectOllama(platform: Platform, signal?: AbortSignal): Pr
   const fetcher = platform.fetcher(LOCAL_LLM_ORIGINS);
   let names: string[];
   try {
-    const response = await fetcher({
-      url: `${OLLAMA_URL}/api/tags`,
-      method: "GET",
-      timeoutMs: 3000,
-      ...(signal ? { signal } : {}),
-    });
-    if (response.status !== 200) return { kind: "not-found" };
-    const body = JSON.parse(await response.text()) as { models?: Array<{ name?: unknown }> };
-    names = (body.models ?? []).flatMap((m) => (typeof m.name === "string" ? [m.name] : []));
+    const listed = await listOllamaModels(fetcher, signal, OLLAMA_URL);
+    if (listed.status !== 200) return { kind: "not-found" };
+    names = listed.names;
   } catch (error) {
     if (error instanceof CoreError && error.code === "network_cancelled") throw error;
     return { kind: "not-found" };
