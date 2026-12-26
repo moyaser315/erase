@@ -108,7 +108,7 @@ export class Sidecar {
       case "run":
         return this.startRun(cmd);
       case "embed": {
-        const vectors = await this.embedding.embed(cmd.texts, cmd.kind, cmd.modelDir, cmd.ortDir);
+        const vectors = await this.embedding.embed(cmd.texts, cmd.kind, cmd.modelDir);
         const dim = vectors.length / cmd.texts.length;
         this.o.emit({ type: "embed-result", ref: cmd.ref, dim, count: cmd.texts.length, vectors: encodeVectors(vectors) });
         return;

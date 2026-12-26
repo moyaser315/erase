@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { TransformersEmbedder } from "@erase/core/embed/transformers";
-import { EmbedError, NativeEmbedding, encodeVectors } from "../src/embed.ts";
+import { EmbedError, NativeEmbedding, encodeVectors, runtimeDirCandidates } from "../src/embed.ts";
 import { limits } from "../src/limits.ts";
 import { MAX_EMBED_TEXTS, ProtocolError, parseCommand, type Event } from "../src/protocol.ts";
 import { Sidecar } from "../src/sidecar.ts";
@@ -39,8 +39,8 @@ function fakeEmbedder(loads: string[]) {
 }
 
 describe("embed command", () => {
-  it("accepts posts in every language with a ref, a kind and absolute folders", () => {
-    expect(parse(embed({ ortDir: "/app/Resources/onnxruntime" }))).toEqual({ ...embed(), ortDir: "/app/Resources/onnxruntime" });
+  it("accepts posts in every language with a ref, a kind and an absolute model folder", () => {
+    expect(parse(embed())).toEqual(embed());
     expect(parse(embed({ kind: "query", texts: [""] }))).toMatchObject({ kind: "query", texts: [""] });
   });
 
@@ -51,7 +51,9 @@ describe("embed command", () => {
     expect(code(() => parse(embed({ texts: Array(MAX_EMBED_TEXTS + 1).fill("x") })))).toBe("bad_command");
     expect(code(() => parse(embed({ texts: [42] })))).toBe("bad_command");
     expect(code(() => parse(embed({ modelDir: "models" })))).toBe("bad_command");
-    expect(code(() => parse(embed({ ortDir: "/app/../etc" })))).toBe("bad_command");
+    expect(code(() => parse(embed({ modelDir: "/data/../etc" })))).toBe("bad_command");
+    // The app never names the folder native code is loaded from.
+    expect(code(() => parse(embed({ ortDir: "/tmp/evil" })))).toBe("bad_command");
     expect(code(() => parse(embed({ url: "https://example.com" })))).toBe("bad_command");
   });
 
@@ -73,27 +75,47 @@ describe("embed command", () => {
     const events: Event[] = [];
     const failing = new NativeEmbedding({
       bundled: false,
-      create: () => ({ load: async () => { throw new Error("file was not found locally at /x"); }, dispose: async () => {} }) as unknown as TransformersEmbedder,
+      create: () => ({ load: async () => { throw new Error("file was not found locally at /Users/someone/models"); }, dispose: async () => {} }) as unknown as TransformersEmbedder,
     });
     const sidecar = new Sidecar({ emit: (e) => events.push(e), embedding: failing });
     await sidecar.handleLine(JSON.stringify(embed()));
     expect(events).toEqual([expect.objectContaining({ type: "error", ref: "embed:1", code: "embed_model_missing" })]);
+    expect(JSON.stringify(events)).not.toContain("someone"); // raw errors never travel back
   });
 
-  it("needs the runtime folder in the bundle", async () => {
+  it("never sends a raw runtime error back", async () => {
+    const events: Event[] = [];
+    const failing = new NativeEmbedding({
+      bundled: false,
+      create: () => ({ load: async () => { throw new Error("bad tensor in /Users/someone/x"); }, dispose: async () => {} }) as unknown as TransformersEmbedder,
+    });
+    await new Sidecar({ emit: (e) => events.push(e), embedding: failing }).handleLine(JSON.stringify(embed()));
+    expect(events).toEqual([expect.objectContaining({ code: "embed_failed" })]);
+    expect(JSON.stringify(events)).not.toContain("someone");
+  });
+
+  it("in the app, reads the model from the app's data folder only and the runtime from the app's own folder", async () => {
+    const appModels = "/Users/u/Library/Application Support/app.erase.desktop/models";
     const bundled = new NativeEmbedding({ bundled: true, create: fakeEmbedder([]) });
-    await expect(bundled.embed(TEXTS, "passage", "/m", undefined)).rejects.toMatchObject({ code: "embed_runtime_missing" });
+    await expect(bundled.embed(TEXTS, "passage", "/tmp/models")).rejects.toMatchObject({ code: "embed_model_missing" });
+    // No runtime next to the test's node executable.
+    await expect(bundled.embed(TEXTS, "passage", appModels)).rejects.toMatchObject({ code: "embed_runtime_missing" });
     expect(new EmbedError("embed_failed", "x").code).toBe("embed_failed");
+  });
+
+  it("looks for the runtime where each system's app keeps its resources", () => {
+    expect(runtimeDirCandidates("/Applications/erase.app/Contents/MacOS/deleter-browser", "darwin")).toEqual(["/Applications/erase.app/Contents/Resources/onnxruntime"]);
+    expect(runtimeDirCandidates("/usr/bin/deleter-browser", "linux")).toEqual(["/usr/lib/erase/onnxruntime", "/usr/bin/onnxruntime"]);
   });
 
   it("lets the model go after it has been idle", async () => {
     let fire: (() => void) | null = null;
     const loads: string[] = [];
     const n = new NativeEmbedding({ bundled: false, create: fakeEmbedder(loads), setTimer: (fn) => (fire = fn), clearTimer: () => (fire = null) });
-    await n.embed(TEXTS, "passage", "/m", undefined);
+    await n.embed(TEXTS, "passage", "/m");
     expect(fire).not.toBeNull();
     fire!();
-    await n.embed(TEXTS, "passage", "/m", undefined);
+    await n.embed(TEXTS, "passage", "/m");
     expect(loads).toEqual(["/m", "/m"]);
   });
 
@@ -115,7 +137,7 @@ describe.skipIf(!haveModel)("native runtime", () => {
     mkdirSync(join(dir, "models/Xenova"), { recursive: true });
     symlinkSync(cached, join(dir, "models/Xenova/multilingual-e5-small"));
     const native = new NativeEmbedding({ bundled: false });
-    const got = await native.embed(TEXTS, "passage", join(dir, "models"), undefined);
+    const got = await native.embed(TEXTS, "passage", join(dir, "models"));
     const want = await new TransformersEmbedder({ dtype: "q8", device: "cpu", environment: { localModelPath: `${join(dir, "models")}/`, allowRemoteModels: false, useFSCache: false } }).embed(TEXTS);
     expect(got.length).toBe(TEXTS.length * 384);
     expect(Array.from(got)).toEqual(Array.from(want));

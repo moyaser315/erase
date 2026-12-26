@@ -39,8 +39,11 @@ export type Command =
       /** Epoch seconds of earlier browser actions, so the hour and day caps hold across restarts. */
       history: number[];
     }
-  /** Reads `texts` with the native model runtime: `modelDir` holds the model files, `ortDir` the runtime's native files. */
-  | { type: "embed"; ref: string; kind: EmbedKind; texts: string[]; modelDir: string; ortDir?: string }
+  /**
+   * Reads `texts` with the native model runtime; `modelDir` holds the model files. The runtime's native files are
+   * found by the helper itself, next to its own executable: the app never names a folder to load code from.
+   */
+  | { type: "embed"; ref: string; kind: EmbedKind; texts: string[]; modelDir: string }
   | { type: "pause"; ref?: string }
   | { type: "resume"; ref?: string }
   | { type: "stop"; ref?: string }
@@ -229,7 +232,7 @@ export function parseCommand(line: string, limits: Limits, nonce: string): Comma
       };
     }
     case "embed": {
-      onlyKeys(o, ["type", "ref", "kind", "texts", "modelDir", "ortDir"], type);
+      onlyKeys(o, ["type", "ref", "kind", "texts", "modelDir"], type);
       if (ref === undefined) return bad('"embed" needs a "ref"');
       if (o.kind !== "passage" && o.kind !== "query") return bad('"kind" must be passage or query');
       return {
@@ -238,7 +241,6 @@ export function parseCommand(line: string, limits: Limits, nonce: string): Comma
         kind: o.kind,
         texts: parseTexts(o.texts),
         modelDir: absPath(o, "modelDir"),
-        ...(o.ortDir === undefined ? {} : { ortDir: absPath(o, "ortDir") }),
       };
     }
     case "pause":

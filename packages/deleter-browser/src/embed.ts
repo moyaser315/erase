@@ -1,9 +1,10 @@
 // Reads posts with the native ONNX Runtime (onnxruntime-node), many times faster than the webview's single-thread
 // wasm. Same model files as the app (`<data>/models`), same input prefix, pooling and normalization (the core's
-// TransformersEmbedder), never a download. In the single executable the runtime's native files ship next to the
-// app (`ortDir`) and are loaded through the hooks below (scripts/build.mjs points onnxruntime-node and
-// transformers.js at them).
-import { join } from "node:path";
+// TransformersEmbedder), never a download. In the single executable the runtime's native files ship with the app
+// (its `onnxruntime` resource folder, found from this executable's own path, never from a message) and are loaded
+// through the hooks below (scripts/build.mjs points onnxruntime-node and transformers.js at them).
+import { existsSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { TransformersEmbedder } from "@erase/core/embed/transformers";
 import type { EmbedKind } from "@erase/core";
 
@@ -26,12 +27,25 @@ interface Loaded {
 }
 
 declare const __ERASE_BUNDLED__: boolean | undefined;
-/** True in the bundle (scripts/build.mjs defines it): onnxruntime-node there can only load from `ortDir`. */
+/** True in the bundle (scripts/build.mjs defines it): onnxruntime-node there can only load from the app's resource folder. */
 const BUNDLED = typeof __ERASE_BUNDLED__ !== "undefined" && __ERASE_BUNDLED__ === true;
 
+/** The app's data folder name (Tauri identifier): the model must be read from `<data>/models`. */
+const APP_DATA_NAME = "app.erase.desktop";
+
+/** Where the app ships the runtime, relative to this helper (Tauri puts sidecars next to the app binary). */
+export function runtimeDirCandidates(execPath: string, platform: NodeJS.Platform): string[] {
+  const dir = dirname(execPath);
+  if (platform === "darwin") return [resolve(dir, "../Resources/onnxruntime")];
+  if (platform === "win32") return [join(dir, "onnxruntime")];
+  return [resolve(dir, "../lib/erase/onnxruntime"), join(dir, "onnxruntime")];
+}
+
 export interface NativeEmbeddingOptions {
-  /** The runtime must come from `ortDir` (default: true in the bundle, false when run from source). */
+  /** The runtime must come from the app's resource folder (default: true in the bundle, false when run from source). */
   bundled?: boolean;
+  /** Tests only: the runtime folder instead of the one next to this executable. */
+  runtimeDir?: string;
   /** Tests only: builds the embedder instead of the real one. */
   create?: (modelDir: string) => TransformersEmbedder;
   setTimer?: (fn: () => void, ms: number) => unknown;
@@ -50,8 +64,8 @@ export class NativeEmbedding {
   }
 
   /** Embeds `texts` (row-major, `texts.length × dim`). One request at a time; the model loads on first use. */
-  embed(texts: readonly string[], kind: EmbedKind, modelDir: string, ortDir: string | undefined): Promise<Float32Array> {
-    const run = this.queue.then(() => this.embedNow(texts, kind, modelDir, ortDir));
+  embed(texts: readonly string[], kind: EmbedKind, modelDir: string): Promise<Float32Array> {
+    const run = this.queue.then(() => this.embedNow(texts, kind, modelDir));
     this.queue = run.catch(() => {});
     return run;
   }
@@ -64,47 +78,53 @@ export class NativeEmbedding {
     await loaded?.embedder.dispose().catch(() => {});
   }
 
-  private async embedNow(texts: readonly string[], kind: EmbedKind, modelDir: string, ortDir: string | undefined): Promise<Float32Array> {
+  private async embedNow(texts: readonly string[], kind: EmbedKind, modelDir: string): Promise<Float32Array> {
     this.clearIdle();
     try {
-      const embedder = await this.embedderFor(modelDir, ortDir);
+      const embedder = await this.embedderFor(modelDir);
       return await embedder.embed(texts, { kind });
     } catch (e) {
       if (e instanceof EmbedError) throw e;
-      const message = String((e as Error).message ?? e).split("\n")[0] ?? "embedding failed";
+      // The raw text can name files: it goes to stderr (the app's log) only, never back over the protocol.
+      const message = String((e as Error).message ?? e).split("\n")[0] ?? "";
+      process.stderr.write(`embed: ${message}\n`);
       if (/not found locally|no such file|ENOENT/i.test(message)) throw new EmbedError("embed_model_missing", "the model files are not in the data folder");
-      throw new EmbedError("embed_failed", message);
+      throw new EmbedError("embed_failed", "the native runtime could not read the posts");
     } finally {
       this.armIdle();
     }
   }
 
-  private async embedderFor(modelDir: string, ortDir: string | undefined): Promise<TransformersEmbedder> {
-    const key = `${modelDir}\n${ortDir ?? ""}`;
+  private async embedderFor(modelDir: string): Promise<TransformersEmbedder> {
+    const key = modelDir;
     if (this.loaded?.key === key) return this.loaded.embedder;
+    const bundled = this.o.bundled ?? BUNDLED;
+    if (bundled && (basename(modelDir) !== "models" || basename(dirname(modelDir)) !== APP_DATA_NAME)) {
+      throw new EmbedError("embed_model_missing", "the model is read from the app's data folder only");
+    }
     await this.unload();
-    this.installRuntime(ortDir);
+    if (bundled) this.installRuntime();
     const embedder = this.o.create?.(modelDir) ?? realEmbedder(modelDir);
     await embedder.load();
     this.loaded = { key, embedder };
     return embedder;
   }
 
-  /** Points the bundled onnxruntime-node at its native files. The first folder loaded stays for the process. */
-  private installRuntime(ortDir: string | undefined): void {
-    if (!(this.o.bundled ?? BUNDLED)) return;
-    if (ortDir === undefined) throw new EmbedError("embed_runtime_missing", "the native runtime folder was not given");
-    if (this.runtimeDir !== null) {
-      if (this.runtimeDir !== ortDir) throw new EmbedError("embed_runtime_missing", "the native runtime is already loaded from another folder");
-      return;
-    }
+  /** Points the bundled onnxruntime-node at its native files, in the app's resource folder. Once per process. */
+  private installRuntime(): void {
+    if (this.runtimeDir !== null) return;
+    const ortDir =
+      this.o.runtimeDir ??
+      runtimeDirCandidates(process.execPath, process.platform).find((d) => existsSync(join(d, "onnxruntime_binding.node")));
+    if (ortDir === undefined) throw new EmbedError("embed_runtime_missing", "the native runtime is not in this build");
     const hooks = globalThis as Hooks;
     hooks.__eraseOrtBinding = () => {
       const mod = { exports: {} as unknown };
       try {
         process.dlopen(mod as unknown as NodeJS.Module, join(ortDir, "onnxruntime_binding.node"));
       } catch (e) {
-        throw new EmbedError("embed_runtime_missing", `the native runtime could not load: ${String((e as Error).message).split("\n")[0]}`);
+        process.stderr.write(`embed: ${String((e as Error).message).split("\n")[0]}\n`);
+        throw new EmbedError("embed_runtime_missing", "the native runtime could not load");
       }
       return mod.exports;
     };
