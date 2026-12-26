@@ -27,7 +27,7 @@ export type SidecarCommand =
       history?: number[];
       ref?: string;
     }
-  | { type: "embed"; ref: string; kind: "passage" | "query"; texts: string[]; modelDir: string; ortDir?: string }
+  | { type: "embed"; ref: string; kind: "passage" | "query"; texts: string[]; modelDir: string }
   | { type: "pause" | "resume" | "stop" | "quit"; ref?: string };
 
 export type SidecarEvent =

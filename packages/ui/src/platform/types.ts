@@ -94,14 +94,14 @@ export interface Platform {
   sidecar?: Sidecar;
   /**
    * Desktop only: the helper (`sidecar`) can read posts with the native model runtime, many times faster than the
-   * in-page model. Absolute folders of the downloaded model and of the runtime's native files.
+   * in-page model. The absolute folder of the downloaded model (the helper finds its runtime itself).
    */
   nativeEmbedding?: NativeEmbeddingPaths;
   appInfo: AppInfo;
 }
 
 export interface NativeEmbeddingPaths {
-  paths(): Promise<{ modelDir: string; ortDir: string }>;
+  paths(): Promise<{ modelDir: string }>;
 }
 
 export type { ArchiveInput };

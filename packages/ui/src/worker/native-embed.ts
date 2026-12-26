@@ -54,7 +54,7 @@ export function nativeEmbedVia(platform: Platform): NativeEmbed | undefined {
       timer = setTimeout(() => finish(() => reject(new CoreError("embed_native_failed", "timed out"))), REQUEST_TIMEOUT_MS);
       signal?.addEventListener("abort", onAbort, { once: true });
     });
-    await client.send({ type: "embed", ref, kind, texts, modelDir: paths.modelDir, ortDir: paths.ortDir });
+    await client.send({ type: "embed", ref, kind, texts, modelDir: paths.modelDir });
     return answer;
   };
 }

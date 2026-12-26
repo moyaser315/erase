@@ -4,7 +4,7 @@ import { memoryPlatform } from "../platform/memory.ts";
 import type { Platform, Sidecar, SidecarHandle } from "../platform/types.ts";
 import { decodeVectors, nativeEmbedVia } from "./native-embed.ts";
 
-const TEXTS = ["الحمد لله خلصت", "ana mesh fahem", "shipped it", "عملت refactor النهارده"];
+const TEXTS = ["الحمد لله خلصت", "ana 3ayez a5ls el project", "shipped it", "عملت refactor النهارده", "ya3ni el deploy خلص"];
 
 function encode(v: number[]): string {
   const bytes = new Uint8Array(v.length * 4);
@@ -42,7 +42,7 @@ class FakeHelper implements Sidecar {
 function desktop(helper: FakeHelper): Platform {
   return Object.assign(memoryPlatform(), {
     sidecar: helper,
-    nativeEmbedding: { paths: async () => ({ modelDir: "/data/erase/models", ortDir: "/app/Resources/onnxruntime" }) },
+    nativeEmbedding: { paths: async () => ({ modelDir: "/data/erase/models" }) },
   });
 }
 
@@ -57,7 +57,7 @@ describe("native reading through the helper", () => {
     const embed = nativeEmbedVia(desktop(helper))!;
     const out = await embed(TEXTS, "passage");
     expect(Array.from(out)).toEqual(TEXTS.flatMap((t) => [t.length, 1]));
-    expect(helper.sent.at(-1)).toMatchObject({ type: "embed", kind: "passage", texts: TEXTS, modelDir: "/data/erase/models", ortDir: "/app/Resources/onnxruntime" });
+    expect(helper.sent.at(-1)).toMatchObject({ type: "embed", kind: "passage", texts: TEXTS, modelDir: "/data/erase/models" });
   });
 
   it("fails with a code only, never the helper's message", async () => {
