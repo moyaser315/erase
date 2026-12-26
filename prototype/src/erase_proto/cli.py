@@ -48,13 +48,13 @@ def main() -> None:
 
 
 def streamlit_argv(settings: Settings, extra: list[str]) -> list[str]:
-    """`streamlit run` for the app with the server settings (by default: localhost only, no usage statistics)."""
+    """`streamlit run` for the app with the server settings (localhost by default). Usage statistics are always off."""
     return [
         "streamlit",
         "run",
         str(APP),
         f"--server.address={settings.server.address}",
-        f"--browser.gatherUsageStats={str(settings.server.gather_usage_stats).lower()}",
+        "--browser.gatherUsageStats=false",
         f"--server.maxUploadSize={settings.upload.max_upload_mb}",
         *extra,
     ]

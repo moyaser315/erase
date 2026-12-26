@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from erase_proto.cli import APP, streamlit_argv
 from erase_proto.config import Settings
@@ -23,9 +24,15 @@ def test_launch_listens_on_localhost_without_usage_stats() -> None:
 
 def test_launch_values_come_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ERASE_SERVER__ADDRESS", "127.0.0.1")
-    monkeypatch.setenv("ERASE_SERVER__GATHER_USAGE_STATS", "true")
     argv = streamlit_argv(Settings(), [])
-    assert "--server.address=127.0.0.1" in argv and "--browser.gatherUsageStats=true" in argv
+    assert "--server.address=127.0.0.1" in argv and "--browser.gatherUsageStats=false" in argv
+
+
+def test_usage_stats_cannot_be_turned_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    """There is no setting for them: the old variable is refused instead of sending anything."""
+    monkeypatch.setenv("ERASE_SERVER__GATHER_USAGE_STATS", "true")
+    with pytest.raises(ValidationError):
+        Settings()
 
 
 def test_plain_streamlit_run_uses_the_same_defaults() -> None:
@@ -33,4 +40,4 @@ def test_plain_streamlit_run_uses_the_same_defaults() -> None:
     config = tomllib.loads(STREAMLIT_CONFIG.read_text(encoding="utf-8"))
     server = Settings().server
     assert config["server"]["address"] == server.address
-    assert config["browser"]["gatherUsageStats"] is server.gather_usage_stats
+    assert config["browser"]["gatherUsageStats"] is False

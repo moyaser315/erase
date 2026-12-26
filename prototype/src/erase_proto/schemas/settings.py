@@ -91,7 +91,6 @@ class ServerSettings(SettingsGroup):
     address: Annotated[
         str, Field(min_length=1, description="Interface the app listens on. Anything but localhost exposes the app")
     ] = "localhost"
-    gather_usage_stats: Annotated[bool, Field(description="Streamlit's usage statistics. Off: nothing is sent")] = False
 
 
 class SecretSettings(SettingsGroup):
