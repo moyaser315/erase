@@ -34,6 +34,6 @@ Drag the `.zip` onto the erase window, or press **Open my archive** and pick it.
 - It contains private data such as direct messages. Keep it somewhere safe.
 - It shows your account up to the day you asked for it. Newer posts are not in it.
 - If the download button is missing after several days, request the archive again.
-- Wait time, link lifetime and the exact file name are written from X's help pages as search results show them. X's own help page blocked our automatic check on 2026-12-19, so these are **to verify**: the file is usually named like `twitter-2026-01-01-….zip`, but erase does not depend on the name.
+- X changes its pages from time to time, so labels and wait times may differ slightly from this guide. The file is usually named like `twitter-2026-01-01-….zip`, but erase does not depend on the name.
 
 Sources: X Help, "How to access your X data" (<https://help.x.com/en/managing-your-account/accessing-your-x-data>) and "How to download your X archive" (<https://help.x.com/articles/20170320>).

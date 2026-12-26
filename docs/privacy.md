@@ -22,9 +22,9 @@ erase never uploads your archive.
 | Your AI provider | Only if you turn on AI topics | By default Ollama on your own computer, so nothing leaves it. If you choose a cloud service, short excerpts of your posts go to the host you chose, and erase tells you first. |
 | `api.x.com` | Only if you delete through the X API | Signs you in and deletes the posts you chose. |
 | `x.com` pages | Only for the browser method, or when you open a post | Opened in your own browser, or in the sign-in window of the browser method. |
-| Playwright's Chromium download | Only when you press **Install** for the browser method | Gets the browser window that the browser method uses. |
+| Playwright's Chromium download | Only when you press **Download the browser** for the browser method | Gets the browser window that the browser method uses (about 150 MB, once). If Google Chrome is installed, erase uses it with a separate profile and downloads nothing. |
 
-Nothing else. erase has no updater and does not check for updates.
+Nothing else. Help links (X's help and developer pages, Ollama, LM Studio, this project's GitHub page) open in your own browser, only when you click them. erase has no updater and does not check for updates.
 
 ## Share cards
 

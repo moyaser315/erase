@@ -1,15 +1,13 @@
 # Getting started
 
-erase is a desktop app for Mac, Windows and Linux. It reads your X (Twitter) archive, shows what you have posted about over the years, and helps you clean up posts that no longer fit you. Everything runs on your computer.
+erase is a desktop app for Mac (tested on Apple silicon; Windows and Linux are on the way). It reads your X (Twitter) archive, shows what you have posted about over the years, and helps you clean up posts that no longer fit you. Everything runs on your computer.
 
 ## 1. Install
 
-1. Open the [Releases page](https://github.com/moyaser315/erase/releases) and download the file for your system: `.dmg` (Mac), `.msi` (Windows), `.AppImage` or `.deb` (Linux).
-2. Open it and follow the usual steps.
+1. Open the [Releases page](https://github.com/moyaser315/erase/releases) and download the `.dmg`.
+2. Open it and drag erase to Applications.
 
 **Mac, until the app is signed:** if macOS says it can't verify the app, open **System Settings → Privacy & Security**, scroll down and press **Open Anyway** next to erase. You do this once.
-
-**Windows:** if SmartScreen warns you, press **More info → Run anyway**.
 
 ## 2. First run
 
@@ -23,7 +21,7 @@ When you open erase you see three choices:
 
 Drag the `.zip` file from X onto the window. You don't need to unzip it. erase then asks "Is this you?". Check your name and handle and confirm.
 
-erase then prepares your posts. It downloads a small language model once (about 135 MB) to group posts by meaning. This can take a few minutes. You can cancel at any time and nothing is lost.
+erase then prepares your posts. It downloads a small language model once (about 135 MB) to group posts by meaning. Reading your posts takes from a few seconds to a few minutes the first time, depending on how many you have. Opening the same archive again is quick. You can cancel at any time and nothing is lost.
 
 ## 4. Look around
 

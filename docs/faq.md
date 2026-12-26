@@ -21,7 +21,7 @@ That is the small model (about 135 MB) from Hugging Face.
 
 ## "We couldn't find Ollama"
 1. Install it from <https://ollama.com/download>.
-2. **Open** the Ollama app. It must be running (menu bar on Mac, near the clock on Windows; on Linux run `ollama serve`).
+2. **Open** the Ollama app. It must be running (you see its icon in the menu bar).
 3. Wait a few seconds and press **Check again**.
 Still nothing? Restart Ollama. erase looks for it on this computer only.
 
@@ -41,7 +41,7 @@ X only allows a number of deletes per time window. erase waits for X's reset, th
 ## Connecting the X API fails
 - The callback must be exactly `http://127.0.0.1:53682/callback`, with `127.0.0.1` and not `localhost`.
 - The app type must be **Native App** with **Read and write** permissions.
-- You have about 30 seconds after approving for the sign-in to finish. If it timed out, press **Connect** again.
+- You have about 3 minutes to approve in the browser. If it timed out, press **Connect** again.
 - Port 53682 must be free on your computer.
 
 ## X says my account is limited after using the browser method

@@ -6,8 +6,11 @@ Thanks for helping. Small, focused pull requests are easiest to review.
 
 Needs Node 22+, pnpm, and Rust (for the Tauri shell). Python 3.13 and uv are only needed for the prototype.
 
+The desktop app's helper program is built with the official Node 25.5 or later from nodejs.org (Homebrew's Node can't build it). Build it once before the first `pnpm dev:desktop`.
+
 ```bash
 pnpm install
+NODE_OFFICIAL=/path/to/official/node pnpm build:desktop --sidecar-only   # once
 pnpm dev:desktop       # desktop app
 pnpm dev:ui            # interface in a browser with sample data
 ```
@@ -16,11 +19,12 @@ pnpm dev:ui            # interface in a browser with sample data
 
 ```bash
 pnpm -r typecheck
-pnpm test && pnpm test:parity && pnpm test:ui
+pnpm test && pnpm test:parity
+pnpm test:e2e            # interface tests in a real browser (not in CI)
 cd prototype && uv sync && uv run ruff check . && uv run black --check . && uv run mypy && uv run pytest   # if you touched prototype/
 ```
 
-CI runs the same checks.
+CI runs the same checks, except the browser tests.
 
 ## Ground rules
 

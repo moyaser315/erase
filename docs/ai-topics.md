@@ -1,6 +1,6 @@
 # AI topics
 
-erase can use a small AI to give your topics clear names, like "Football" or "Career", and to label posts. It works best when you tell it what your account is about (your "focus"). The AI is optional. Without it erase still finds topics from the words you use most.
+erase can use a small AI to give your topics clear names, like "Football" or "Career", and to label posts. It works best when you tell it what your account is about (your "focus"). The AI is optional. Without it erase still groups your posts and names them from a built-in list of common topics (English and Arabic).
 
 You have three choices.
 
@@ -8,26 +8,17 @@ You have three choices.
 
 [Ollama](https://ollama.com) is a free app that runs AI models on your own computer. Your posts never leave it. It needs a computer with enough memory: about 8 GB for the smaller model, 16 GB for the better one.
 
-### Mac
+### Install Ollama
 
 1. Go to <https://ollama.com/download> and download Ollama for macOS.
 2. Open the downloaded file and drag Ollama to Applications.
 3. Open Ollama. A small icon appears in the menu bar. It runs quietly in the background.
 
-### Windows
-
-1. Go to <https://ollama.com/download> and download the Windows installer.
-2. Run it and follow the steps.
-3. Ollama starts by itself. You see its icon near the clock.
-
-### Linux
-
-1. Go to <https://ollama.com/download> and copy the install command for Linux, then run it in a terminal.
-2. Ollama runs as a background service. If it doesn't, run `ollama serve`.
+[LM Studio](https://lmstudio.ai) works too: start its local server and pick **LM Studio** in erase.
 
 ### Then, in erase
 
-1. Open the AI setup (on **Your story**, press **Make your topics smarter**, or go to **Settings**).
+1. Open the AI setup (on **Your story**, press **Set up the AI**, or go to **Settings**).
 2. Press **Check again**. erase finds Ollama on its own.
 3. If Ollama has no model yet, erase offers one to download:
    - **Best quality:** `qwen3:14b`, about 9 GB, needs about 16 GB of memory.
@@ -37,7 +28,7 @@ You have three choices.
 
 ## Option 2: An AI service (your own key)
 
-You can use OpenAI, Anthropic, OpenRouter, Groq or DeepSeek. It is usually faster and needs nothing installed, but:
+You can use OpenAI, Anthropic, OpenRouter, Groq, DeepSeek or GLM, or any service that works like OpenAI's (**Custom**). It is usually faster and needs nothing installed, but:
 
 - Short excerpts of your posts are sent to that company. erase tells you first and asks you to agree.
 - It costs money. You pay the company directly. erase shows an estimate before it starts, if you enter the service's prices.
@@ -48,11 +39,11 @@ How to use it:
 2. In erase, choose **Use an AI service**, pick the service and paste the key.
 3. Press **Test connection**.
 
-**Where the key is saved:** in your computer's keychain (Keychain Access on Mac, Credential Manager on Windows, the Secret Service on Linux). Never in a file, never in a log, and erase never shows it in full again. You can remove it any time with **Remove key**.
+**Where the key is saved:** in your Mac's keychain (Keychain Access). Never in a file, never in a log, and erase never shows it in full again. You can remove it any time with **Remove key**.
 
 ## Option 3: Skip the AI
 
-Choose **Skip for now**. You get basic topics from words that appear together. They are less accurate. You can set up the AI later in Settings.
+Choose **Skip for now**. Your topics are named from a built-in list of common topics. They fit your posts less closely. You can set up the AI later in Settings.
 
 ## Good to know
 

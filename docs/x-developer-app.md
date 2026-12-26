@@ -43,8 +43,8 @@ X limits how fast posts can be deleted. X's documentation currently lists **50 d
 
 Press **Disconnect** in erase, and remove the app in X under **Settings → Security and account access → Apps and sessions** (older name: Connected apps).
 
-## Still to verify
+## If a label looks different
 
-X's developer pages changed names recently (the portal at developer.x.com is now the console at console.x.com). We could not confirm these on the live console, so check them as you go: the exact label of the "User authentication" setting, where the Client ID is shown, and the Connected apps menu name.
+X's developer pages changed names recently (the portal at developer.x.com is now the console at console.x.com), and X changes them from time to time. If a button or menu in this guide has a slightly different name, look for the closest match: the "User authentication" setting, the Client ID, and the Connected apps menu.
 
 Sources: <https://docs.x.com/resources/fundamentals/developer-apps>, <https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code>, <https://docs.x.com/x-api/posts/delete-post>, <https://docs.x.com/x-api/fundamentals/rate-limits>, <https://docs.x.com/x-api/getting-started/pricing>.
