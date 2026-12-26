@@ -88,4 +88,5 @@ if (existsSync(staged) && existsSync(stamp) && readFileSync(stamp, "utf8").trim(
 }
 
 if (sidecarOnly) process.exit(0);
-run("pnpm", ["-F", "@erase/desktop", "tauri", "build", ...(debug ? ["--debug"] : []), ...forwarded]);
+// The app build stages the native model runtime (scripts/stage-onnxruntime.mjs) for this same target.
+run("pnpm", ["-F", "@erase/desktop", "tauri", "build", ...(debug ? ["--debug"] : []), ...forwarded], { env: { ...process.env, ERASE_TARGET: triple } });
