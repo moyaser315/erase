@@ -1,5 +1,8 @@
 {
   "name": "erase",
+  "description": "Find your eras. Erase the rest. A local app to review and clean up your X archive.",
+  "license": "Apache-2.0",
+  "repository": "github:moyaser315/erase",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.25.1",

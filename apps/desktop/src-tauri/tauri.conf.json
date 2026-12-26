@@ -61,6 +61,10 @@
     ],
     "resources": {
       "binaries/onnxruntime/": "onnxruntime/"
-    }
+    },
+    "category": "Productivity",
+    "shortDescription": "Find your eras. Erase the rest.",
+    "longDescription": "A local app to review your X archive, find your topics and eras, and clean up the posts that no longer fit you.",
+    "copyright": "© 2026 erase contributors. Apache-2.0."
   }
 }
