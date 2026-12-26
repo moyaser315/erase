@@ -105,6 +105,9 @@ jobs:
         run: pnpm build:desktop --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
 
       # Signed + notarized macOS build. Tauri signs the app and the sidecar with src-tauri/entitlements.plist (allow-jit for V8).
+      # The native model runtime in Resources/onnxruntime is signed with the same identity and a secure timestamp
+      # (scripts/stage-onnxruntime.mjs), so library validation passes without disable-library-validation. Unsigned builds
+      # sign everything ad hoc and the sidecar keeps packages/deleter-browser/entitlements.plist, which needs it.
       - name: Build app (signed and notarized)
         if: env.SIGN_MACOS == 'true'
         env:
